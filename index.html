@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2E7D32">
 <meta name="description" content="FixPro — ระบบจัดการงานช่าง: จัดการลูกค้า งานซ่อม แจ้งเตือนบำรุงรักษา รายงานรายได้ และใบเสร็จ ใช้งานได้ทั้งออนไลน์และออฟไลน์">
-<link rel="manifest" href="manifest.webmanifest?v=123">
+<link rel="manifest" href="manifest.webmanifest?v=124">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>FixPro</title>
@@ -104,6 +104,27 @@
   --shadow: 0 4px 16px rgba(0,0,0,0.4);
   --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
 }
+/* ============================================================
+   v124 — ธีมที่ 3 "emerald" (สูตร 60-30-10 จากคลิป TikTok @buafamilyth ที่เจ้าของร้านเลือก "ทาง B"):
+   60% = Deep Emerald #0E3B2E (พื้นเนื้อหา) · 30% = Cream #F2EEDC (การ์ด/แถบบน/แถบเมนู/toast ครีม frosted)
+   10% = Volt Yellow #DDFF3B (chip ไอคอนส้ม→วอลต์บนพื้นเขียวเข้ม + แถบตกแต่ง ::before)
+   คง --primary เขียว FixPro เดิม (ปุ่ม/แบรนด์/โฟกัส) · ธีมสว่าง/มืดเดิม 0% กระทบ · เลือกได้ทุกเครื่อง ค่าเริ่มยังสว่าง
+   ============================================================ */
+[data-theme="emerald"] {
+  --bg: #0E3B2E;
+  --surface: #F2EEDC;
+  --surface2: #F7F3E4;
+  --border: #DFD8BE;
+  --text: #1C2B22;
+  --text2: #5C6E60;
+  --text3: #8A9B8C;
+  --primary-bg: #DFF0DF;
+  --btn2-bg: #EFE9D6; --btn2-border: #D8D1B6; --btn2-text: #3A4A40;
+  --accent: #DDFF3B; /* v124: 10% วอลต์เหลือง — ผูกกับ chip ไอคอนบนพื้นเขียวเข้มเท่านั้น (override ด้านล่าง) */
+  --shadow-sm: 0 1px 3px rgba(4,26,19,0.35);
+  --shadow: 0 4px 16px rgba(4,26,19,0.45);
+  --shadow-lg: 0 8px 32px rgba(4,26,19,0.55);
+}
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; overflow: hidden; }
 body { font-family: 'Kanit', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.5; font-weight: 400; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -127,11 +148,13 @@ input, select, textarea, button { font-family: inherit; }
   border-radius: var(--radius-sm); background: var(--bg); color: var(--text);
   font-size: 14px; transition: var(--transition); outline: none; min-height: 38px; font-family: inherit;
 }
+[data-theme="emerald"] .form-control { background: #FBF8EC; } /* v124: ช่องกรอกครีมอ่อน (var(--bg) เขียวเข้มเกินสำหรับตัวอักษรเข้ม) */
 .form-control:focus { border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 3px rgba(46,125,50,0.12); }
 /* v100: ช่อง ต้นทุน (ทุนอะไหล่) พื้นแดงอ่อน = สื่อชัดว่าเป็นเงินออกของร้าน ไม่ถูกเอาไปคำนวณยอดเก็บเงิน (ต่างจากช่องปกติ) — ตามคำขอเจ้าของร้าน */
 .form-control.fc-cost { background: rgba(239,83,80,.09); border-color: rgba(239,83,80,.38); }
 .form-control.fc-cost:focus { border-color: var(--danger); background: rgba(239,83,80,.14); box-shadow: 0 0 0 3px rgba(239,83,80,.14); }
 [data-theme="dark"] .form-control.fc-cost { background: rgba(239,83,80,.16); border-color: rgba(239,83,80,.45); }
+[data-theme="emerald"] .form-control.fc-cost { background: rgba(239,83,80,.12); border-color: rgba(239,83,80,.42); }
 textarea.form-control { resize: vertical; min-height: 80px; }
 /* v58 audit: .input-icon/.toggle-pass/.form-error/.form-check ถูกลบ — ไม่มี element ไหนใช้ (เหลือจากยุคล็อกอิน) */
 
@@ -223,6 +246,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 .stat-icon { width: 22px; height: 22px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 10px; margin-bottom: 3px; }
 .stat-card.green .stat-icon { background: var(--primary-bg); color: var(--primary); }
 .stat-card.orange .stat-icon { background: #FBE9E7; color: var(--accent); }
+[data-theme="emerald"] .stat-card.orange .stat-icon { background: #2E5240; color: var(--accent); box-shadow: 0 3px 8px rgba(221,255,59,0.15); } /* v124: วอลต์เหลืองบน chip เขียวเข้ม */
 .stat-card.blue .stat-icon { background: #E3F2FD; color: var(--info); }
 .stat-card.amber .stat-icon { background: #FFF8E1; color: #FFA000; }
 .stat-card.red .stat-icon { background: #FEE2E2; color: var(--danger); }
@@ -621,6 +645,9 @@ select.form-select { padding: 6px 12px; border: 1.5px solid var(--border); borde
 .ji-row.ji-error .form-control { border-color: var(--danger) !important; background: #FFF5F5; }
 [data-theme="dark"] .ji-row.ji-error .form-control { background: #3A2020; }
 [data-theme="dark"] .ji-del:active { background: #3A2020; }
+[data-theme="emerald"] .ji-row.ji-error .form-control { background: rgba(239,83,80,.14); }
+[data-theme="emerald"] .ji-del:active { background: rgba(239,83,80,.14); }
+[data-theme="emerald"] .ji-box { background: #FBF8EC; } /* v124: กล่องรายการอะไหล่ครีมอ่อน */
 
 /* ===== SETTINGS (EBED Style) ===== */
 /* v58 audit: .settings-section ถูกลบ — การ์ดหน้าตั้งค่าใช้ class card ทั้งหมด */
@@ -713,6 +740,7 @@ select.form-select { padding: 6px 12px; border: 1.5px solid var(--border); borde
   ::-webkit-scrollbar-thumb { background: #C9CDD9; border-radius: 6px; border: 2.5px solid transparent; background-clip: padding-box; }
   ::-webkit-scrollbar-thumb:hover { background: #ADB2C1; background-clip: padding-box; }
   [data-theme="dark"] ::-webkit-scrollbar-thumb { background: #343A52; background-clip: padding-box; }
+  [data-theme="emerald"] ::-webkit-scrollbar-thumb { background: #4E7A63; background-clip: padding-box; }
 
   /* ===== โครงหน้า: แถบบนเต็มความกว้าง + แถบเมนูซ้าย + เนื้อหา ===== */
   #app-screen.active { display: grid; grid-template-columns: var(--nav-w) minmax(0, 1fr); grid-template-rows: var(--header-h) minmax(0, 1fr); grid-template-areas: "header header" "sidebar body"; }
@@ -819,6 +847,7 @@ select.form-select { padding: 6px 12px; border: 1.5px solid var(--border); borde
   .ct-actions button { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; transition: all var(--transition); }
   .ct-actions button:hover { border-color: var(--primary); color: var(--primary); background: #EAF3EB; }
   [data-theme="dark"] .ct-actions button:hover { background: #1F2B21; }
+  [data-theme="emerald"] .ct-actions button:hover { background: #E4DEC6; }
   /* v68: การ์ดสรุป = สไตล์ .stat-card-sm ของ EBED จริง (clone thanavut/ebed-firebase) — compact + แถบซ้าย 3px + ไอคอน 24px + เลข 14px + แถวเดียวเลื่อนนอน + ไม่มีไฮไลต์การ์ดที่กด */
   .cust-stats { display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; margin-bottom: 8px; }
   .cust-stat { position: relative; overflow: hidden; background: var(--surface); border-radius: 8px; border: 1px solid var(--border); padding: 6px 10px; box-shadow: var(--shadow-sm); transition: var(--transition); display: flex; align-items: center; gap: 7px; flex: 1 1 0; min-width: 108px; cursor: pointer; }
@@ -831,6 +860,7 @@ select.form-select { padding: 6px 12px; border: 1.5px solid var(--border); borde
   .cust-stat-icon { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
   .cust-stat.v-green .cust-stat-icon { background: var(--primary-bg); color: var(--primary); }
   .cust-stat.v-orange .cust-stat-icon { background: #FBE9E7; color: var(--accent); }
+  [data-theme="emerald"] .cust-stat.v-orange .cust-stat-icon { background: #2E5240; color: var(--accent); }
   .cust-stat.v-blue .cust-stat-icon { background: #E3F2FD; color: var(--info); }
   .cust-stat.v-amber .cust-stat-icon { background: #FFF8E1; color: var(--amber); }
   .cust-stat-num { font-size: 14px; font-weight: 800; color: var(--text); line-height: 1.1; }
@@ -1008,6 +1038,7 @@ select.form-select { padding: 6px 12px; border: 1.5px solid var(--border); borde
   border-bottom-color: rgba(232,234,240,0.65);
 }
 [data-theme="dark"] .app-header { background: rgba(26,29,38,0.72); border-bottom-color: rgba(45,49,72,0.65); }
+[data-theme="emerald"] .app-header { background: rgba(242,238,220,0.72); border-bottom-color: rgba(223,216,190,0.65); } /* v124: ครีม frosted — ตัวหนังสือใช้ --text เข้มเดิมอ่านชัดทันที */
 
 /* 2) ไอคอนแบรนด์เรืองแสงเขียวแบรนด์เดิม (v58 audit: ตัด selector .auth-logo/.user-avatar ที่ถูกลบไปแล้วออก) */
 .header-brand .brand-icon { box-shadow: 0 4px 14px rgba(46,125,50,0.4); }
@@ -1048,12 +1079,16 @@ body, .card, .app-header, .mobile-nav, .modal {
   .mobile-nav-item span { white-space: nowrap; } /* คงจาก v110: กันชื่อเมนูตก 2 บรรทัด (ป้ายตัวเลขแจ้งเตือน) */
   .mobile-nav-item:hover { background: var(--bg); color: var(--text); }
 }
-/* v113: พื้นหลังสีเดียวกันทั้งหมดบน desktop ตามคำสั่งเจ้าของร้าน "เปลี่ยนสีพื้นหลังให้เหมือนกันทั้งหมด (เหมือนภาพที่ 3) และ เพิ่มความเข้มอีกเล็กน้อย" (ภาพ 1 = แถบเมนูซ้าย, ภาพ 2 = แถบบน, ภาพ 3 = พื้นเนื้อหา = ตัวอ้างอิง) — พื้นแถบบน + แถบเมนูซ้าย = สีเดียวกับพื้นเนื้อหา (--bg) — เฉพาะ desktop ≥1024px + ธีมสว่างเท่านั้น (html:not([data-theme="dark"]) เพราะตัวแปร dark อยู่บน <html> ต้องไม่โดนทับ) · "อย่ายุ่ง Mobile เด็ดขาดถ้าผมไม่สั่ง" (มือถือใช้ --bg/#F5F6FA + header ขาว frosted เดิม 100%) ·
+/* v113: พื้นหลังสีเดียวกันทั้งหมดบน desktop ตามคำสั่งเจ้าของร้าน "เปลี่ยนสีพื้นหลังให้เหมือนกันทั้งหมด (เหมือนภาพที่ 3) และ เพิ่มความเข้มอีกเล็กน้อย" (ภาพ 1 = แถบเมนูซ้าย, ภาพ 2 = แถบบน, ภาพ 3 = พื้นเนื้อหา = ตัวอ้างอิง) — พื้นแถบบน + แถบเมนูซ้าย = สีเดียวกับพื้นเนื้อหา (--bg) — เฉพาะ desktop ≥1024px + ธีมสว่างเท่านั้น (html:not([data-theme="dark"]) เพราะตัวแปร dark อยู่บน <html> ต้องไม่โดนทับ — v124: เพิ่ม :not([data-theme="emerald"]) ตัดธีมเขียวเข้มใหม่ออกด้วย) · "อย่ายุ่ง Mobile เด็ดขาดถ้าผมไม่สั่ง" (มือถือใช้ --bg/#F5F6FA + header ขาว frosted เดิม 100%) ·
    v114: ตามคำสั่งเจ้าของร้าน "ลบเส้นออก (ตามภาพ) แล้วทำพื้นหลังเข้มกว่านี้ให้การ์ดเด่น" — ลบเส้นแบ่งที่ลอยบนพื้นเดียวกัน: border-bottom แถบบน + box-shadow แถบบน + border-right แถบเมนูซ้าย = transparent (ขอบ/เงาการ์ดทุกใบคงเดิม) และเข้มขึ้นอีกขั้น #ECEFF5 → #E1E5EE (~11 จุด/ช่อง โทนเทาอมฟ้าเดิม) ให้การ์ดขาวเด่นขึ้น */
 @media (min-width: 1024px) {
-  html:not([data-theme="dark"]) body { --bg: #E1E5EE; }
-  html:not([data-theme="dark"]) .app-header { background: rgba(225,229,238,0.72); border-bottom-color: transparent; box-shadow: none; }
-  html:not([data-theme="dark"]) .mobile-nav { background: var(--bg); border-right-color: transparent; }
+  html:not([data-theme="dark"]):not([data-theme="emerald"]) body { --bg: #E1E5EE; }
+  html:not([data-theme="dark"]):not([data-theme="emerald"]) .app-header { background: rgba(225,229,238,0.72); border-bottom-color: transparent; box-shadow: none; }
+  html:not([data-theme="dark"]):not([data-theme="emerald"]) .mobile-nav { background: var(--bg); border-right-color: transparent; }
+}
+/* v124: emerald — hover เมนูข้างใช้ครีมเข้ม (มิฉะนั้น var(--bg) เขียวเข้ม + ตัวอักษรเข้มจะอ่านไม่ออก) */
+@media (min-width: 1024px) {
+  [data-theme="emerald"] .mobile-nav-item:hover { background: #E4DEC6; }
 }
 
 /* v115: จัดระยะห่างของบรรทัดทุกหน้า desktop ให้เป็นแบบเดียวกับหน้า "รายชื่อลูกค้า" (ภาพอ้างอิงเจ้าของร้าน: หัวเรื่อง → ช่องค้นหา 460px → เนื้อหา) ตามคำสั่ง "รูปแบบระยะห่างของบรรทัดของทุกหน้าให้อิงตามภาพในหน้า 'รายชื่อลูกค้า' ความยาวของช่องค้นหาก็เหมือนกัน" — ค่าอ้างอิงหน้าลูกค้า (วัดยืนยัน): แถวหัวเรื่อง mb 10px + ช่องค้นหา/แถวตัวกรอง mb 8px + ช่องค้นหายาว 460px สูง 30px ฟอนต์ 12px — แก้ 4 จุดที่วัดแล้วต่าง: หน้างาน ช่องค้นหา flex เต็มบรรทัด 842px → จำกัด 460px + .filter-bar mb 16px → 8px / หน้าแจ้งเตือน แถวปุ่ม mb 10px → 8px (!important ชนะ inline style) / หน้ารายงาน .rpt-periods mb 10px → 8px / หน้าแรก แถวหัวเรื่อง mb 6px → 10px — หน้าลูกค้า/ตั้งค่า/รายละเอียดลูกค้า เข้าเงื่อนไขอยู่แล้วไม่แตะ — เฉพาะ desktop ≥1024px ("อย่ายุ่ง Mobile เด็ดขาดถ้าผมไม่สั่ง" — มือถือคง inline เดิม 100%) — ระยะห่างเป็น layout ธีมสว่าง/มืดได้ค่าเดียวกัน */
@@ -1094,6 +1129,7 @@ body, .card, .app-header, .mobile-nav, .modal {
   animation: toastIn .35s cubic-bezier(.22,1,.36,1);
 }
 [data-theme="dark"] .toast { background: rgba(35,39,58,0.92); }
+[data-theme="emerald"] .toast { background: rgba(242,238,220,0.94); }
 @keyframes toastIn { from { opacity: 0; transform: translateY(-14px) scale(0.96); } to { opacity: 1; transform: none; } }
 
 /* 10) ไอคอนสถิติทุกสีเป็น chip gradient เรืองแสง — ย้อมด้วยพาเลตเดิม (เขียว/ส้ม/ฟ้า/เหลือง/แดงของ v47) */
@@ -1147,6 +1183,12 @@ body::after {
     radial-gradient(900px 420px at -8% 8%, rgba(67,160,71,0.12), transparent 58%),
     radial-gradient(760px 400px at 55% 108%, rgba(25,118,210,0.11), transparent 58%);
 }
+[data-theme="emerald"] body::after {
+  background:
+    radial-gradient(1100px 480px at 82% -6%, rgba(221,255,59,0.10), transparent 62%),
+    radial-gradient(900px 420px at -8% 8%, rgba(67,160,71,0.20), transparent 58%),
+    radial-gradient(760px 400px at 55% 108%, rgba(6,26,20,0.55), transparent 58%);
+}
 
 /* 2) แถบเมนูซ้ายเดสก์ท็อปเป็น glass จริง (ธีมมืดใช้โทนพื้นมืดเดิมของ v47) */
 .mobile-nav {
@@ -1155,6 +1197,15 @@ body::after {
   backdrop-filter: blur(16px) saturate(1.5);
 }
 [data-theme="dark"] .mobile-nav { background: rgba(26,29,38,0.78); }
+[data-theme="emerald"] .mobile-nav { background: rgba(242,238,220,0.78); }
+/* v124: emerald — จุดที่ใช้ var(--bg) เป็นพื้นทั้งหมด (สำรวจครบ 18 จุด) สลับเป็นครีมเข้มขึ้นเพื่อคงตัวอักษรเข้มอ่านออก */
+[data-theme="emerald"] .badge-gray { background: #E4DEC6; }
+[data-theme="emerald"] .header-btn:active, [data-theme="emerald"] .modal-close:active, [data-theme="emerald"] .reminder-item:active { background: #E4DEC6; }
+[data-theme="emerald"] .notif-item:hover, [data-theme="emerald"] .header-btn:hover, [data-theme="emerald"] .mobile-nav-item:hover,
+[data-theme="emerald"] #sidebar-toggle-btn:hover, [data-theme="emerald"] .btn-ghost:hover, [data-theme="emerald"] .btn.btn-icon-sm:hover { background: #E4DEC6; color: var(--text); }
+[data-theme="emerald"] .btn-secondary { background: #EFE9D6; }
+[data-theme="emerald"] tbody tr:hover { background: #E8E2CC; }
+[data-theme="emerald"] #job-customer-name { background: #FBF8EC !important; } /* inline style ต้องใช้ !important */
 
 /* 3) Ripple กดปุ่มทุกปุ่ม (CSS ล้วน ไม่ใส่ JS) — วงขาวขยายจากจุดกด
       (ระวัง: .btn ตอนนี้ overflow:hidden เฉพาะเดสก์ท็อป) */
@@ -4036,7 +4087,7 @@ var _exitShownAt = 0;       // เวลาที่เปิดหน้าต�
 var _lastBackHandledAt = 0; // เวลาที่จัดการ "กดย้อนกลับ" ล่าสุด — กัน popstate+hashchange จับซ้ำ
 var _expectNoHash = false;  // ผู้ใช้เพิ่งยืนยันปิดแอป — ตำแหน่งประวัติที่ไม่มีรั้งโดยตั้งใจ
 var _exiting = false;       // v73: กำลังถอยออกจากแอปหลังยืนยันปิด — งดเฝ้ายาม/งดถามใหม่จนกว่าจะหลุดนอกแอป
-var APP_VERSION = 'v123';
+var APP_VERSION = 'v124';
 var _GUARD = '#g';
 var _hashAtBoot = location.hash; // hash ก่อนติดตั้งรั้ง (แยกกรณีโหลดซ้ำจากกรณีโหลดใหม่)
 var _guardOk = false;            // รั้งพร้อมชั้นฐานเรียบร้อยหรือยัง
@@ -5586,12 +5637,15 @@ function toast(msg, type, action) {
 // THEME
 // ============================================================
 function toggleTheme() {
-  var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  var newTheme = isDark ? 'light' : 'dark';
+  /* v124: สลับ 3 ธีม สว่าง → มืด → เขียวเข้ม (emerald, สูตร 60-30-10 จากคลิป) → กลับสว่าง — ธีมเดิมคงทุกค่าเดิม */
+  var cur = document.documentElement.getAttribute('data-theme') || 'light';
+  var newTheme = cur === 'dark' ? 'emerald' : cur === 'emerald' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', newTheme);
   localStorage.setItem('fixpro_theme', newTheme);
   var icon = document.getElementById('theme-icon');
-  if (icon) icon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+  if (icon) icon.className = newTheme === 'dark' ? 'fas fa-sun' : newTheme === 'emerald' ? 'fas fa-leaf' : 'fas fa-moon';
+  var tbtn = icon && icon.parentElement;
+  if (tbtn) tbtn.setAttribute('title', 'ธีม: ' + (newTheme === 'dark' ? 'มืด' : newTheme === 'emerald' ? 'เขียวเข้ม (60-30-10)' : 'สว่าง'));
 }
 
 // ============================================================
@@ -5742,6 +5796,8 @@ document.addEventListener('DOMContentLoaded', function() {
     document.documentElement.setAttribute('data-theme', theme);
     if (theme === 'dark') {
       document.getElementById('theme-icon').className = 'fas fa-sun';
+    } else if (theme === 'emerald') { // v124: ธีมที่ 3 emerald — restore ก่อนจอแตก (line 20) รองรับอยู่แล้วเพราะตั้ง attr ตามค่าที่เกียวไว้
+      document.getElementById('theme-icon').className = 'fas fa-leaf';
     }
   } catch (eUI) { console.warn('ตั้งค่าหน้าจอเริ่มต้นพลาด (ไม่กระทบการใช้งาน):', eUI); }
   // PWA service worker — แคชไฟล์แอปไว้ใช้ตอนออฟไลน์
