@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2E7D32">
 <meta name="description" content="FixPro — ระบบจัดการงานช่าง: จัดการลูกค้า งานซ่อม แจ้งเตือนบำรุงรักษา รายงานรายได้ และใบเสร็จ ใช้งานได้ทั้งออนไลน์และออฟไลน์">
-<link rel="manifest" href="manifest.webmanifest?v=126">
+<link rel="manifest" href="manifest.webmanifest?v=127">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>FixPro</title>
@@ -1847,7 +1847,7 @@ body::after {
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;">
         <div class="form-group">
-          <label class="form-label">🚗 ค่าเดินทาง (ไปซ่อมข้างนอก)</label>
+          <label class="form-label">🚗 ค่าบริการถึงบ้าน (ไปซ่อมข้างนอก)</label> <!-- v127: เปลี่ยนคำ ค่าเดินทาง → ค่าบริการถึงบ้าน ตามคำสั่งเจ้าของร้านหลังเสนอทางเลือก (อบอุ่น เป็นมิตร เข้ากับร้านชุมชน) — คงหมายเหตุไว้ให้จำง่าย -->
           <input type="number" class="form-control" id="job-travel" placeholder="0" min="0" oninput="updateJobTotalPreview()">
         </div>
         <div class="form-group">
@@ -3595,7 +3595,7 @@ function renderJobCard(j) {
     (j.description ? '<div style="font-size:13px;color:var(--text);margin-top:4px;white-space:pre-line;">' + esc(j.description) + '</div>' : '') + // v59: โชว์ตัวขึ้นบรรทัดตามที่พิมพ์จริง
     (jobItems(j) ? '<div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);">' + // v53: เห็นรายการซ่อมทุกบรรทัด + ค่าเดินทางในหน้ารายละเอียดลูกค้า
       jobItems(j).map(it => '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;color:var(--text2);margin-top:3px;"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🧾 ' + esc(it.name) + '</span><span style="flex-shrink:0;font-weight:700;color:var(--text);">' + (parseFloat(it.price)||0).toLocaleString() + ' ฿</span></div>').join('') +
-      (jobTravel(j) > 0 ? '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;color:var(--text2);margin-top:3px;"><span>🚗 ค่าเดินทาง</span><span style="flex-shrink:0;font-weight:700;color:var(--text);">' + jobTravel(j).toLocaleString() + ' ฿</span></div>' : '') +
+      (jobTravel(j) > 0 ? '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;color:var(--text2);margin-top:3px;"><span>🚗 ค่าบริการถึงบ้าน</span><span style="flex-shrink:0;font-weight:700;color:var(--text);">' + jobTravel(j).toLocaleString() + ' ฿</span></div>' : '') +
       (jobParts(j) > 0 ? '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;color:var(--text2);margin-top:3px;"><span>📦 ค่าอะไหล่' + (jobPartsName(j) ? ' (' + esc(jobPartsName(j)) + ')' : '') + '</span><span style="flex-shrink:0;font-weight:700;color:var(--text);">' + jobParts(j).toLocaleString() + ' ฿</span></div>' : '') + // v76: ชื่ออะไหล่ + ค่าอะไหล่แต่ละงาน
       (jobDiscount(j) > 0 ? '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;color:var(--text2);margin-top:3px;"><span>🎁 ส่วนลด</span><span style="flex-shrink:0;font-weight:700;color:var(--danger);">-' + jobDiscount(j).toLocaleString() + ' ฿</span></div>' : '') + // v59: ส่วนลดแต่ละงาน · v120: ย้ายมาก่อนยอดเก็บเงิน (สูตรไล่บนลงล่าง: รายการ → ยอดเก็บเงิน → หักทุน → รายได้)
       (jobPartsCost(j) > 0 ? '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;color:var(--text2);margin-top:3px;"><span style="font-weight:600;">💰 ยอดเก็บเงิน (รวมค่าอะไหล่)</span><span style="flex-shrink:0;font-weight:700;color:var(--success);">' + jobTotal(j).toLocaleString() + ' ฿</span></div>' : '') + // v120: โชว์ยอดเก็บเงินเต็มที่เรียกเก็บจากลูกค้าก่อน ตามคำสั่ง "ตอนเรียกเก็บเงินลูกค้าต้องแสดงราคารวมค่าอะไหล่ด้วย แต่รายได้รวมต้องหักออก" — งานที่ไม่จดทุนไม่โชว์แถวนี้ (เลขเดียวกับด้านล่าง ไม่ซ้ำซ้อน)
@@ -4048,7 +4048,7 @@ var _exitShownAt = 0;       // เวลาที่เปิดหน้าต�
 var _lastBackHandledAt = 0; // เวลาที่จัดการ "กดย้อนกลับ" ล่าสุด — กัน popstate+hashchange จับซ้ำ
 var _expectNoHash = false;  // ผู้ใช้เพิ่งยืนยันปิดแอป — ตำแหน่งประวัติที่ไม่มีรั้งโดยตั้งใจ
 var _exiting = false;       // v73: กำลังถอยออกจากแอปหลังยืนยันปิด — งดเฝ้ายาม/งดถามใหม่จนกว่าจะหลุดนอกแอป
-var APP_VERSION = 'v126';
+var APP_VERSION = 'v127';
 var _GUARD = '#g';
 var _hashAtBoot = location.hash; // hash ก่อนติดตั้งรั้ง (แยกกรณีโหลดซ้ำจากกรณีโหลดใหม่)
 var _guardOk = false;            // รั้งพร้อมชั้นฐานเรียบร้อยหรือยัง
@@ -4616,13 +4616,13 @@ function buildLineReceiptText(job) {
   if (_its) {
     lines.push('🧾 รายการซ่อม:');
     _its.forEach(function(it) { lines.push('• ' + (it.name||'') + ': ' + (parseFloat(it.price)||0).toLocaleString() + ' บาท'); });
-    if (jobTravel(job) > 0) lines.push('🚗 ค่าเดินทาง: ' + jobTravel(job).toLocaleString() + ' บาท');
+    if (jobTravel(job) > 0) lines.push('🚗 ค่าบริการถึงบ้าน: ' + jobTravel(job).toLocaleString() + ' บาท'); // v127: เปลี่ยนคำ ค่าเดินทาง → ค่าบริการถึงบ้าน
     if (jobParts(job) > 0) lines.push('📦 ค่าอะไหล่' + (jobPartsName(job) ? ' (' + jobPartsName(job) + ')' : '') + ': ' + jobParts(job).toLocaleString() + ' บาท'); // v76: ชื่ออะไหล่ + ค่าอะไหล่แต่ละงาน
     if (jobDiscount(job) > 0) lines.push('🎁 ส่วนลด: -' + jobDiscount(job).toLocaleString() + ' บาท'); // v59: ส่วนลดแต่ละงาน
     lines.push('💰 ยอดเก็บรวม: ' + jobTotal(job).toLocaleString() + ' บาท');
   } else {
     lines.push('💵 ค่าบริการ: ' + Number(job.cost||0).toLocaleString() + ' บาท');
-    if (jobTravel(job) > 0) lines.push('🚗 ค่าเดินทาง: ' + jobTravel(job).toLocaleString() + ' บาท');
+    if (jobTravel(job) > 0) lines.push('🚗 ค่าบริการถึงบ้าน: ' + jobTravel(job).toLocaleString() + ' บาท'); // v127: เปลี่ยนคำ ค่าเดินทาง → ค่าบริการถึงบ้าน
     if (jobParts(job) > 0) lines.push('📦 ค่าอะไหล่' + (jobPartsName(job) ? ' (' + jobPartsName(job) + ')' : '') + ': ' + jobParts(job).toLocaleString() + ' บาท'); // v76: ชื่ออะไหล่ + ค่าอะไหล่แต่ละงาน
     if (jobDiscount(job) > 0) lines.push('🎁 ส่วนลด: -' + jobDiscount(job).toLocaleString() + ' บาท'); // v59: ส่วนลดแต่ละงาน
     if (jobTravel(job) > 0 || jobParts(job) > 0 || jobDiscount(job) > 0) lines.push('💰 ยอดรวมเก็บเงิน: ' + jobTotal(job).toLocaleString() + ' บาท');
@@ -4652,7 +4652,7 @@ function openReceipt(jobId) {
     (j.nextDate ? '<div class="receipt-row"><span style="color:var(--text3);">นัดหมายถัดไป</span><span style="color:var(--warning);font-weight:600;">' + formatDate(j.nextDate) + '</span></div>' : '') +
     '<hr style="border:1px dashed var(--border);margin:8px 0;">' +
     (jobItems(j) ? jobItems(j).map(function(it) { return '<div class="receipt-row"><span style="color:var(--text3);">🧾 ' + esc(it.name) + '</span><span>' + (parseFloat(it.price)||0).toLocaleString() + ' ฿</span></div>'; }).join('') : '<div class="receipt-row"><span style="color:var(--text3);">ค่าบริการ</span><span>' + Number(j.cost||0).toLocaleString() + ' ฿</span></div>') +
-    (jobTravel(j) > 0 ? '<div class="receipt-row"><span style="color:var(--text3);">🚗 ค่าเดินทาง</span><span>' + jobTravel(j).toLocaleString() + ' ฿</span></div>' : '') +
+    (jobTravel(j) > 0 ? '<div class="receipt-row"><span style="color:var(--text3);">🚗 ค่าบริการถึงบ้าน</span><span>' + jobTravel(j).toLocaleString() + ' ฿</span></div>' : '') +
     (jobParts(j) > 0 ? '<div class="receipt-row"><span style="color:var(--text3);">📦 ค่าอะไหล่' + (jobPartsName(j) ? ' (' + esc(jobPartsName(j)) + ')' : '') + '</span><span>' + jobParts(j).toLocaleString() + ' ฿</span></div>' : '') + // v76: ชื่ออะไหล่ + ค่าอะไหล่แต่ละงาน
     (jobDiscount(j) > 0 ? '<div class="receipt-row"><span style="color:var(--text3);">🎁 ส่วนลด</span><span style="color:var(--danger);">-' + jobDiscount(j).toLocaleString() + ' ฿</span></div>' : '') + // v59: ส่วนลดแต่ละงาน
     '<div class="receipt-row total"><span>' + (jobItems(j) ? (jobTravel(j) > 0 ? 'ยอดรวมเก็บเงิน' : 'ยอดรวม') : (jobTravel(j) > 0 ? 'ยอดรวมเก็บเงิน' : 'ค่าบริการรวม')) + '</span><span style="color:var(--success);font-size:18px;">' + jobTotal(j).toLocaleString() + ' ฿</span></div>' +
@@ -4733,7 +4733,7 @@ function receiptImageCanvas(job) {
   } else {
     row('ค่าบริการ', Number(job.cost || 0).toLocaleString() + ' ฿');
   }
-  if (jobTravel(job) > 0) row('🚗 ค่าเดินทาง', jobTravel(job).toLocaleString() + ' ฿');
+  if (jobTravel(job) > 0) row('🚗 ค่าบริการถึงบ้าน', jobTravel(job).toLocaleString() + ' ฿'); // v127: เปลี่ยนคำ ค่าเดินทาง → ค่าบริการถึงบ้าน
   if (jobParts(job) > 0) row('📦 ค่าอะไหล่' + (jobPartsName(job) ? ' (' + jobPartsName(job) + ')' : ''), jobParts(job).toLocaleString() + ' ฿'); // v76: ชื่ออะไหล่
   if (jobDiscount(job) > 0) row('🎁 ส่วนลด', '-' + jobDiscount(job).toLocaleString() + ' ฿', RED); // v59: ส่วนลด
   // ยอดรวม
@@ -5215,7 +5215,7 @@ function shareReportLine() {
 function exportExcel() {
   if (typeof XLSX === 'undefined') { toast('กำลังโหลด SheetJS...', 'warning'); return; }
   var wb = XLSX.utils.book_new();
-  var jobRows = [['วันที่','ลูกค้า','เบอร์โทร','ประเภทงาน','อุปกรณ์','อาการเสีย','รายละเอียด','รายการซ่อม','ค่าบริการ','ค่าเดินทาง','ส่วนลด','ยอดรวม','ทุนอะไหล่','กำไร','สถานะ','นัดหมายถัดไป']]; // v53: เพิ่มคอลัมน์รายการซ่อม (1 งาน = 1 แถว เท่าเดิม) · v59: เพิ่มคอลัมน์ส่วนลด · v61: เพิ่มคอลัมน์อาการเสีย · v98: เพิ่มคอลัมน์ทุนอะไหล่+กำไร (ยอดรวม − ทุน)
+  var jobRows = [['วันที่','ลูกค้า','เบอร์โทร','ประเภทงาน','อุปกรณ์','อาการเสีย','รายละเอียด','รายการซ่อม','ค่าบริการ','ค่าบริการถึงบ้าน','ส่วนลด','ยอดรวม','ทุนอะไหล่','กำไร','สถานะ','นัดหมายถัดไป']]; // v53: เพิ่มคอลัมน์รายการซ่อม (1 งาน = 1 แถว เท่าเดิม) · v59: เพิ่มคอลัมน์ส่วนลด · v61: เพิ่มคอลัมน์อาการเสีย · v98: เพิ่มคอลัมน์ทุนอะไหล่+กำไร (ยอดรวม − ทุน)
   for (var j of DB.jobs) {
     var c = DB.customers.find(c => c.phone === j.customerPhone);
     jobRows.push([xlsxSafe(j.serviceDate||''), xlsxSafe(c?.name||''), xlsxSafe(j.customerPhone||''), xlsxSafe(typeLabel(j.serviceType)), xlsxSafe(j.deviceInfo||''), xlsxSafe(j.symptom||''), xlsxSafe(j.description||''), xlsxSafe(jobItemsSummary(j)), parseFloat(j.cost)||0, jobTravel(j), jobDiscount(j), jobTotal(j), jobPartsCost(j), jobTotal(j) - jobPartsCost(j), STATUS_LABELS[j.status]||'เสร็จ', xlsxSafe(j.nextDate||'')]); // v98: +ทุนอะไหล่ +กำไร
