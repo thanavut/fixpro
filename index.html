@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2E7D32">
 <meta name="description" content="FixPro — ระบบจัดการงานช่าง: จัดการลูกค้า งานซ่อม แจ้งเตือนบำรุงรักษา รายงานรายได้ และใบเสร็จ ใช้งานได้ทั้งออนไลน์และออฟไลน์">
-<link rel="manifest" href="manifest.webmanifest?v=125">
+<link rel="manifest" href="manifest.webmanifest?v=126">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>FixPro</title>
@@ -346,6 +346,14 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 /* v125: แถวปุ่มหน้ารายละเอียดลูกค้า (บันทึกงาน/แก้ไข/ลบ) ชิดขวาเฉพาะมือถือ — ตามคำสั่งเจ้าของร้าน "ในมือถือปุ่มกดไม่ถนัดให้ย้ายชิดทางขวาเริ่มจากปุ่มบันทึกงานก่อน" (ให้ถึงด้วยนิ้วโป้งขวา) — แถวนี้ถูก render ด้วย inline style จาก renderCustomerDetail() จึงเพิ่มคลาส cust-detail-actions คาบคู่ (inline คงทุกค่า) — เฉพาะ <1024px desktop คงชิดซ้ายเดิม 100% — "เริ่มจากปุ่มบันทึกงานก่อน" = รอบนี้แตะเฉพาะแถวนี้จุดเดียว ปุ่มหน้าอื่นยังไม่แตะรอคำสั่ง */
 @media (max-width: 1023px) {
   .cust-detail-actions { justify-content: flex-end; }
+}
+/* v126: สำรวจปุ่มทุกหน้าบนมือถือ (วัด DOM จริงทุกสถานะ: 7 หน้า + 8 โมดัล + popup บันทึกงานเสร็จ บนจอ 900px) ตามคำสั่ง "สำรวจทุกปุ่มให้ถนัดขวา" (ต่อจาก v125) — ย้าย 5 กลุ่มที่ยังชิดซ้าย: แถวฟิลเตอร์แจ้งเตือน / แถวช่วงเวลารายงาน / backup-row กริด 4 ช่องมีช่องว่าง 2 ช่อง → flex ชิดขวา / ปุ่มกลับหน้ารายละเอียดลูกค้า (child ตรงของ page จึงใช้ display:flex + width:max-content + margin-left:auto ไม่พัง layout หน้า) / ปุ่มข้ามไปก่อน popup บันทึกเสร็จ (block เต็มแถว ข้อความชิดขวา = แตะได้กว้างขึ้น) — ข้ามเพราะจัดดีแล้ว: modal-footer ขวา / ปุ่มเต็มแถว / ปุ่มขวาอยู่แล้ว / report-tabs กึ่งกลางตามดีไซน์ — desktop คงเดิม 100% */
+@media (max-width: 1023px) {
+  .rem-filter-row { justify-content: flex-end; }
+  .rpt-periods { justify-content: flex-end; }
+  .back-detail-btn { display: flex; width: max-content; margin-left: auto; }
+  .backup-row { display: flex; justify-content: flex-end; flex-wrap: wrap; }
+  #job-complete-overlay .jc-skip { display: block; width: 100%; text-align: right; }
 }
 .map-actions { display: flex; gap: 8px; margin-top: 10px; }
 .map-btn {
@@ -1472,7 +1480,7 @@ body::after {
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
           <div><div style="font-size:18px;font-weight:700;">🔔 แจ้งเตือน</div></div>
         </div>
-        <div style="display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;">
+        <div class="rem-filter-row" style="display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;">
           <button class="btn btn-secondary btn-sm active-filter" onclick="filterReminders('all', this)">ทั้งหมด</button>
           <button class="btn btn-secondary btn-sm" onclick="filterReminders('overdue', this)"><span style="color:var(--danger)">●</span> เกิน</button>
           <button class="btn btn-secondary btn-sm" onclick="filterReminders('soon', this)"><span style="color:var(--warning)">●</span> 30 วัน</button>
@@ -1483,7 +1491,7 @@ body::after {
 
       <!-- CUSTOMER DETAIL -->
       <div class="page" id="page-customer-detail">
-        <button class="btn btn-ghost btn-sm" style="margin-bottom:8px;" onclick="showPage('customers')">
+        <button class="btn btn-ghost btn-sm back-detail-btn" style="margin-bottom:8px;" onclick="showPage('customers')">
           <i class="fas fa-arrow-left"></i> กลับ
         </button>
         <div id="customer-detail-content"></div>
@@ -2032,7 +2040,7 @@ body::after {
       <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="openReceiptFromPopup()"><i class="fas fa-receipt"></i> ดูใบเสร็จ</button>
       <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="copyReceiptFromPopup()"><i class="fas fa-copy"></i> คัดลอกข้อความ</button>
     </div>
-    <button style="background:none;border:none;color:var(--text3);margin-top:8px;cursor:pointer;font-size:13px;padding:8px;" onclick="dismissJobComplete()">ข้ามไปก่อน</button>
+    <button class="jc-skip" style="background:none;border:none;color:var(--text3);margin-top:8px;cursor:pointer;font-size:13px;padding:8px;" onclick="dismissJobComplete()">ข้ามไปก่อน</button>
   </div>
 </div>
 
@@ -4040,7 +4048,7 @@ var _exitShownAt = 0;       // เวลาที่เปิดหน้าต�
 var _lastBackHandledAt = 0; // เวลาที่จัดการ "กดย้อนกลับ" ล่าสุด — กัน popstate+hashchange จับซ้ำ
 var _expectNoHash = false;  // ผู้ใช้เพิ่งยืนยันปิดแอป — ตำแหน่งประวัติที่ไม่มีรั้งโดยตั้งใจ
 var _exiting = false;       // v73: กำลังถอยออกจากแอปหลังยืนยันปิด — งดเฝ้ายาม/งดถามใหม่จนกว่าจะหลุดนอกแอป
-var APP_VERSION = 'v125';
+var APP_VERSION = 'v126';
 var _GUARD = '#g';
 var _hashAtBoot = location.hash; // hash ก่อนติดตั้งรั้ง (แยกกรณีโหลดซ้ำจากกรณีโหลดใหม่)
 var _guardOk = false;            // รั้งพร้อมชั้นฐานเรียบร้อยหรือยัง
