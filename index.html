@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2E7D32">
 <meta name="description" content="FixPro — ระบบจัดการงานช่าง: จัดการลูกค้า งานซ่อม แจ้งเตือนบำรุงรักษา รายงานรายได้ และใบเสร็จ ใช้งานได้ทั้งออนไลน์และออฟไลน์">
-<link rel="manifest" href="manifest.webmanifest?v=127">
+<link rel="manifest" href="manifest.webmanifest?v=128">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>FixPro</title>
@@ -1777,7 +1777,7 @@ body::after {
         <input type="text" class="form-control" id="cust-name" placeholder="ชื่อ-นามสกุล">
       </div>
       <div class="form-group">
-        <label class="form-label">เบอร์โทร <span class="req">*</span></label>
+        <label class="form-label">เบอร์โทร (ไม่บังคับ)</label> <!-- v128: เบอร์โทรลูกค้าไม่บังคับกรอก ตามภาพจริงของเจ้าของร้าน -->
         <input type="tel" class="form-control" id="cust-phone" placeholder="08x-xxx-xxxx" maxlength="10">
       </div>
       <!-- v85: ลบตัวหนังสือ toggle "แผนที่ปักหมุด / LINE / หมายเหตุ (ไม่บังคับ)" ออก แสดงทุกช่องทันที · v86: เจ้าของร้านขอ "นอกนั้นเอากลับมาทั้งหมด" —
@@ -2367,6 +2367,8 @@ async function initFirebase(cfg) {
 // ============================================================
 // v44: ค่าเดินทาง (ไปซ่อมข้างนอก) — ยอดเก็บเงินรวม = ค่าบริการ + ค่าเดินทาง (งานเก่าไม่มี travel = 0)
 function jobTravel(j) { return parseFloat(j && j.travel) || 0; }
+function isNoPhoneKey(p) { return /^N\d{13,}$/.test(String(p || '')); } // v128: key สังเคราะห์ของลูกค้าที่ไม่มีเบอร์ (N+timestamp) — เบอร์โทรไม่บังคับกรอก ตามคำสั่งเจ้าของร้าน
+function dispPhone(p) { return isNoPhoneKey(p) ? '-' : String(p || ''); } // v128: แสดงผลเบอร์ — ลูกค้าไม่มีเบอร์ = '-' ทุกจุด (ตาราง/หน้าลูกค้า/picker/ข้อความ LINE/Excel)
 // v59: ส่วนลด (จำนวนเงิน บาท) ของแต่ละงาน — ยอดเก็บเงินรวม = ค่าบริการ + ค่าเดินทาง − ส่วนลด (งานเก่าไม่มี discount = 0)
 function jobDiscount(j) { return parseFloat(j && j.discount) || 0; }
 // v75: ค่าอะไหล่ (จำนวนเงิน บาท) ของแต่ละงาน — ยอดเก็บเงินรวม = ค่าบริการ + ค่าเดินทาง + ค่าอะไหล่ − ส่วนลด (งานเก่าไม่มี parts = 0)
@@ -3089,7 +3091,7 @@ function renderDashboard() {
       : recent.map(j => {
           var cust = DB.customers.find(c => c.phone === j.customerPhone);
           return '<div class="reminder-item" data-jid="' + escAttr(j.id) + '" onclick="jumpToJob(\'' + escAttr(j.id) + '\')">' + // v83: กดการ์ดงานล่าสุด = เด้งไปงานนั้น (เดิมเปิดประวัติลูกค้า)
-            '<div style="flex:1;min-width:0;"><div class="reminder-name">' + esc(cust?.name||j.customerPhone) + '</div>' +
+            '<div style="flex:1;min-width:0;"><div class="reminder-name">' + esc(cust?.name||dispPhone(j.customerPhone)) + '</div>' +
             '<div class="reminder-detail">' + formatDate(j.serviceDate) + (j.deviceInfo ? ' · 📦 ' + esc(j.deviceInfo) : '') + '</div></div>' +
             '<div style="text-align:right;flex-shrink:0;"><div style="font-weight:700;color:var(--success);">' + (jobTotal(j)?jobTotal(j).toLocaleString()+' ฿':'-') + '</div>' + (jobPartsCost(j) > 0 ? '<div style="font-size:10.5px;color:var(--text2);">รายได้ ' + jobNet(j).toLocaleString() + ' ฿</div>' : '') + '</div></div>'; // v120: เลขหลัก = ยอดเก็บเงิน + แถวเสริมรายได้หลังหักทุน
         }).join('');
@@ -3218,7 +3220,7 @@ function renderCustomers(filter) {
       if (extraT > 0) tags += ' <span class="badge badge-gray tb-badge" style="font-size:12px;" title="' + esc(tNames) + '">+' + extraT + '</span>';
       return '<tr onclick="showCustomerDetail(\'' + escAttr(c.phone) + '\')" style="cursor:pointer;">' +
         '<td style="font-size:13px;">' + esc(c.name || '-') + (hasReminder ? ' <span title="มีงานค้าง/ใกล้นัด" style="color:var(--danger);font-size:11px;">●</span>' : '') + '</td>' +
-        '<td style="font-size:12px;color:var(--text2);">' + esc(c.phone) + '</td>' +
+        '<td style="font-size:12px;color:var(--text2);">' + esc(dispPhone(c.phone)) + '</td>' + // v128: ไม่มีเบอร์ = '-'
         '<td style="font-size:12px;color:var(--text2);max-width:280px;overflow:hidden;text-overflow:ellipsis;">' + (c.address ? esc(c.address) : '-') + '</td>' +
         '<td>' + (tags || '<span style="color:var(--text3);font-size:12px;">-</span>') + '</td>' +
         '<td style="font-size:12px;text-align:center;">' + jobsN + '</td>' +
@@ -3358,7 +3360,7 @@ function renderJobs() {
     container.innerHTML = list.map(j => {
       var cust = custMap[j.customerPhone];
       return '<div class="customer-card" data-jid="' + escAttr(j.id) + '" onclick="showCustomerDetail(\'' + escAttr(j.customerPhone) + '\')">' +
-        '<div class="customer-info"><div class="customer-name">' + esc(cust?.name||j.customerPhone) + '</div>' +
+        '<div class="customer-info"><div class="customer-name">' + esc(cust?.name||dispPhone(j.customerPhone)) + '</div>' +
         '<div class="customer-phone">' + formatDate(j.serviceDate) + ' · <span class="badge ' + (SERVICE_COLORS[j.serviceType]||'badge-gray') + '" style="font-size:10px;">' + esc(typeName(j.serviceType)) + '</span>' +
         (jobItems(j) && jobItems(j).length > 1 ? ' <span class="badge badge-blue" style="font-size:10px;">' + jobItems(j).length + ' รายการ</span>' : '') +
         (j.status && j.status !== 'done' ? ' <span class="badge ' + (STATUS_COLORS[j.status]||'badge-gray') + '" style="font-size:10px;">' + esc(STATUS_LABELS[j.status]||j.status) + '</span>' : '') +
@@ -3536,7 +3538,7 @@ function renderCustomerDetail(phone) {
   var html = '<div class="card">' +
     '<div class="card-body">' +
     '<div><div style="font-size:17px;font-weight:700;">' + esc(cust.name||'-') + (hasReminder ? ' <span class="badge badge-red" style="font-size:11px;">มีแจ้งเตือน</span>' : '') + '</div>' +
-    '<div style="font-size:14px;"><i class="fas fa-phone"></i> <a href="tel:' + escAttr(cust.phone) + '" style="color:var(--primary);">' + esc(cust.phone) + '</a></div>' +
+    (!isNoPhoneKey(cust.phone) ? '<div style="font-size:14px;"><i class="fas fa-phone"></i> <a href="tel:' + escAttr(cust.phone) + '" style="color:var(--primary);">' + esc(cust.phone) + '</a></div>' : '<div style="font-size:14px;"><i class="fas fa-phone"></i> <span style="color:var(--text3);">ไม่มีเบอร์โทร</span></div>') + // v128: ไม่มีเบอร์ = ไม่มีลิงก์โทร
     (cust.address ? '<div style="font-size:12px;color:var(--text3);"><i class="fas fa-location-dot"></i> ' + esc(cust.address) + '</div>' : '') +
     (cust.note ? '<div style="font-size:12px;color:var(--text3);"><i class="fas fa-note-sticky"></i> ' + esc(cust.note) + '</div>' : '') +
     '<div class="cust-detail-actions" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
@@ -4048,7 +4050,7 @@ var _exitShownAt = 0;       // เวลาที่เปิดหน้าต�
 var _lastBackHandledAt = 0; // เวลาที่จัดการ "กดย้อนกลับ" ล่าสุด — กัน popstate+hashchange จับซ้ำ
 var _expectNoHash = false;  // ผู้ใช้เพิ่งยืนยันปิดแอป — ตำแหน่งประวัติที่ไม่มีรั้งโดยตั้งใจ
 var _exiting = false;       // v73: กำลังถอยออกจากแอปหลังยืนยันปิด — งดเฝ้ายาม/งดถามใหม่จนกว่าจะหลุดนอกแอป
-var APP_VERSION = 'v127';
+var APP_VERSION = 'v128';
 var _GUARD = '#g';
 var _hashAtBoot = location.hash; // hash ก่อนติดตั้งรั้ง (แยกกรณีโหลดซ้ำจากกรณีโหลดใหม่)
 var _guardOk = false;            // รั้งพร้อมชั้นฐานเรียบร้อยหรือยัง
@@ -4175,7 +4177,7 @@ function openEditCustomer(phone) {
   if (!c) return;
   document.getElementById('modal-customer-title').textContent = 'แก้ไขข้อมูลลูกค้า';
   document.getElementById('cust-name').value = c.name || '';
-  document.getElementById('cust-phone').value = c.phone || '';
+  document.getElementById('cust-phone').value = isNoPhoneKey(c.phone) ? '' : (c.phone || ''); // v128: ลูกค้าไม่มีเบอร์ = ช่องว่าง (ตัวตนยังเป็น key สังเคราะห์ตาม cust-edit-phone)
   document.getElementById('cust-phone').setAttribute('readonly', true);
   document.getElementById('cust-mapurl').value = custMapPin(c);
   document.getElementById('cust-line').value = c.line || '';
@@ -4186,10 +4188,11 @@ function openEditCustomer(phone) {
 }
 async function saveCustomer() {
   var name = document.getElementById('cust-name').value.trim();
-  var phone = document.getElementById('cust-phone').value.replace(/[^0-9]/g,'');
+  var typedPhone = document.getElementById('cust-phone').value.replace(/[^0-9]/g,'');
   if (!name) { toast('กรุณากรอกชื่อลูกค้า', 'error'); return; }
-  if (!phone || phone.length < 9) { toast('กรุณากรอกเบอร์โทรให้ถูกต้อง', 'error'); return; }
+  if (typedPhone && typedPhone.length < 9) { toast('กรุณากรอกเบอร์โทรให้ถูกต้อง', 'error'); return; } // v128: เบอร์ไม่บังคับ — แต่ถ้ากรอกต้องครบตามเดิม
   var editPhone = document.getElementById('cust-edit-phone').value;
+  var phone = editPhone || typedPhone || ('N' + Date.now()); // v128: แก้ไข = คงตัวตนเดิม (ช่อง readonly) · ลูกค้าใหม่ไม่กรอกเบอร์ = key สังเคราะห์ N+timestamp (เบอร์ = ตัวตนลูกค้า ตั้งครั้งเดียวตอนสร้าง)
   if (!editPhone) {
     var exist = DB.customers.find(c => c.phone === phone);
     if (exist) { toast('เบอร์โทรนี้มีในระบบแล้ว', 'error'); return; }
@@ -4462,7 +4465,7 @@ function renderPickerList(ft) {
   el.innerHTML = list.map(c => {
     var jobs = DB.jobs.filter(j => j.customerPhone === c.phone).length;
     return '<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;border-bottom:1px solid var(--border);" onclick="pickCustomer(\'' + escAttr(c.phone) + '\')">' +
-      '<div style="flex:1;"><div style="font-weight:600;">' + esc(c.name||'-') + '</div><div style="font-size:12px;color:var(--text3);">' + esc(c.phone) + ' · ' + jobs + ' งาน</div></div>' +
+      '<div style="flex:1;"><div style="font-weight:600;">' + esc(c.name||'-') + '</div><div style="font-size:12px;color:var(--text3);">' + esc(dispPhone(c.phone)) + ' · ' + jobs + ' งาน</div></div>' + // v128: ไม่มีเบอร์ = '-'
       '<i class="fas fa-chevron-right" style="color:var(--border);font-size:12px;"></i></div>';
   }).join('');
 }
@@ -4600,7 +4603,7 @@ function buildLineReceiptText(job) {
   lines.push('🏠 ' + shopName);
   lines.push(sep);
   lines.push('👤 ลูกค้า: ' + (c?.name||'-'));
-  lines.push('📞 เบอร์: ' + job.customerPhone);
+  if (!isNoPhoneKey(job.customerPhone)) lines.push('📞 เบอร์: ' + job.customerPhone); // v128: ลูกค้าไม่มีเบอร์ = ไม่มีบรรทัดเบอร์ในข้อความ
   if (c?.address) lines.push('📍 ที่อยู่: ' + c.address);
   lines.push(sep);
   lines.push('บริการ: ' + typeLabel(job.serviceType));
@@ -4643,7 +4646,7 @@ function openReceipt(jobId) {
     '<div style="text-align:center;font-size:12px;color:var(--text3);">ใบงาน / บันทึกการให้บริการ</div>' +
     '<hr style="border:1px dashed var(--border);margin:8px 0;">' +
     '<div class="receipt-row"><span style="color:var(--text3);">ลูกค้า</span><span style="font-weight:600;">' + esc(DB.customers.find(c=>c.phone===j.customerPhone)?.name||'-') + '</span></div>' +
-    '<div class="receipt-row"><span style="color:var(--text3);">เบอร์โทร</span><span>' + esc(j.customerPhone) + '</span></div>' +
+    '<div class="receipt-row"><span style="color:var(--text3);">เบอร์โทร</span><span>' + esc(dispPhone(j.customerPhone)) + '</span></div>' + // v128: ไม่มีเบอร์ = '-'
     '<div class="receipt-row"><span style="color:var(--text3);">ประเภทงาน</span><span>' + esc(typeLabel(j.serviceType)) + '</span></div>' +
     '<div class="receipt-row"><span style="color:var(--text3);">วันที่</span><span>' + formatDate(j.serviceDate) + '</span></div>' +
     (j.deviceInfo ? '<div class="receipt-row"><span style="color:var(--text3);">อุปกรณ์</span><span>' + esc(j.deviceInfo) + '</span></div>' : '') +
@@ -4712,7 +4715,7 @@ function receiptImageCanvas(job) {
   dash();
   // ข้อมูลลูกค้า/งาน — ฟิลด์เดียวกับ openReceipt
   row('ลูกค้า', c?.name || '-', DARK, true);
-  row('เบอร์โทร', job.customerPhone);
+  row('เบอร์โทร', dispPhone(job.customerPhone)); // v128: ไม่มีเบอร์ = '-'
   row('ประเภทงาน', typeLabel(job.serviceType));
   row('วันที่', formatDate(job.serviceDate));
   if (job.deviceInfo) row('อุปกรณ์', job.deviceInfo);
@@ -4803,7 +4806,7 @@ function showJobCompletePopup(jobId) {
   if (!j) return;
   currentReceiptJobId = jobId;
   var cust = DB.customers.find(c => c.phone === j.customerPhone);
-  document.getElementById('complete-job-detail').innerHTML = esc(typeLabel(j.serviceType)) + (jobItems(j) && jobItems(j).length > 1 ? ' (' + jobItems(j).length + ' รายการ)' : '') + ' · คุณ' + esc(cust?.name||j.customerPhone) + '<br><strong style="color:var(--success);font-size:16px;">' + jobTotal(j).toLocaleString() + ' บาท</strong>';
+  document.getElementById('complete-job-detail').innerHTML = esc(typeLabel(j.serviceType)) + (jobItems(j) && jobItems(j).length > 1 ? ' (' + jobItems(j).length + ' รายการ)' : '') + ' · คุณ' + esc(cust?.name||dispPhone(j.customerPhone)) + '<br><strong style="color:var(--success);font-size:16px;">' + jobTotal(j).toLocaleString() + ' บาท</strong>';
   document.getElementById('job-complete-overlay').classList.add('show');
 }
 function dismissJobComplete() {
@@ -5218,14 +5221,14 @@ function exportExcel() {
   var jobRows = [['วันที่','ลูกค้า','เบอร์โทร','ประเภทงาน','อุปกรณ์','อาการเสีย','รายละเอียด','รายการซ่อม','ค่าบริการ','ค่าบริการถึงบ้าน','ส่วนลด','ยอดรวม','ทุนอะไหล่','กำไร','สถานะ','นัดหมายถัดไป']]; // v53: เพิ่มคอลัมน์รายการซ่อม (1 งาน = 1 แถว เท่าเดิม) · v59: เพิ่มคอลัมน์ส่วนลด · v61: เพิ่มคอลัมน์อาการเสีย · v98: เพิ่มคอลัมน์ทุนอะไหล่+กำไร (ยอดรวม − ทุน)
   for (var j of DB.jobs) {
     var c = DB.customers.find(c => c.phone === j.customerPhone);
-    jobRows.push([xlsxSafe(j.serviceDate||''), xlsxSafe(c?.name||''), xlsxSafe(j.customerPhone||''), xlsxSafe(typeLabel(j.serviceType)), xlsxSafe(j.deviceInfo||''), xlsxSafe(j.symptom||''), xlsxSafe(j.description||''), xlsxSafe(jobItemsSummary(j)), parseFloat(j.cost)||0, jobTravel(j), jobDiscount(j), jobTotal(j), jobPartsCost(j), jobTotal(j) - jobPartsCost(j), STATUS_LABELS[j.status]||'เสร็จ', xlsxSafe(j.nextDate||'')]); // v98: +ทุนอะไหล่ +กำไร
+    jobRows.push([xlsxSafe(j.serviceDate||''), xlsxSafe(c?.name||''), xlsxSafe(dispPhone(j.customerPhone)), xlsxSafe(typeLabel(j.serviceType)), xlsxSafe(j.deviceInfo||''), xlsxSafe(j.symptom||''), xlsxSafe(j.description||''), xlsxSafe(jobItemsSummary(j)), parseFloat(j.cost)||0, jobTravel(j), jobDiscount(j), jobTotal(j), jobPartsCost(j), jobTotal(j) - jobPartsCost(j), STATUS_LABELS[j.status]||'เสร็จ', xlsxSafe(j.nextDate||'')]); // v98: +ทุนอะไหล่ +กำไร
   }
   var wsJobs = XLSX.utils.aoa_to_sheet(jobRows);
   wsJobs['!cols'] = [10,18,12,16,20,18,24,26,10,10,10,10,10,10,10,12].map(w => ({wch:w})); // v98: +ความกว้าง ทุนอะไหล่/กำไร
   XLSX.utils.book_append_sheet(wb, wsJobs, 'งานซ่อม');
   var custRows = [['ชื่อ','เบอร์โทร','ที่อยู่','Line ID','หมายเหตุ','จำนวนงาน']];
   for (var c of DB.customers) {
-    custRows.push([xlsxSafe(c.name||''), xlsxSafe(c.phone||''), xlsxSafe(c.address||''), xlsxSafe(c.line||''), xlsxSafe(c.note||''), DB.jobs.filter(j => j.customerPhone === c.phone).length]);
+    custRows.push([xlsxSafe(c.name||''), xlsxSafe(dispPhone(c.phone)), xlsxSafe(c.address||''), xlsxSafe(c.line||''), xlsxSafe(c.note||''), DB.jobs.filter(j => j.customerPhone === c.phone).length]);
   }
   var wsCust = XLSX.utils.aoa_to_sheet(custRows);
   wsCust['!cols'] = [20,12,30,12,24,8].map(w => ({wch:w}));
@@ -5233,7 +5236,7 @@ function exportExcel() {
   var remRows = [['ลูกค้า','เบอร์โทร','ประเภทงาน','วันบริการล่าสุด','กำหนดครั้งถัดไป','สถานะ']];
   for (var r of getUpcomingReminders('all')) {
     var diff = daysDiff(r.job.nextDate);
-    remRows.push([xlsxSafe(r.cust?.name||''), xlsxSafe(r.cust?.phone||''), xlsxSafe(typeLabel(r.job.serviceType)), r.job.serviceDate||'', r.job.nextDate||'', r.status==='overdue'?'เกิน '+Math.abs(diff)+'วัน':'อีก '+diff+'วัน']);
+    remRows.push([xlsxSafe(r.cust?.name||''), xlsxSafe(dispPhone(r.cust?.phone)), xlsxSafe(typeLabel(r.job.serviceType)), r.job.serviceDate||'', r.job.nextDate||'', r.status==='overdue'?'เกิน '+Math.abs(diff)+'วัน':'อีก '+diff+'วัน']);
   }
   var wsRem = XLSX.utils.aoa_to_sheet(remRows);
   wsRem['!cols'] = [20,12,14,12,12,14].map(w => ({wch:w}));
@@ -5306,7 +5309,7 @@ async function exportPDFReport() {
   doc.text('ประวัติงาน', 14, 62);
   var jobData = DB.jobs.slice(0,60).map(function(j) {
     var c = DB.customers.find(c => c.phone === j.customerPhone);
-    return [j.serviceDate||'', c?.name||'-', j.customerPhone||'', typeLabel(j.serviceType), (jobTotal(j)?jobTotal(j).toLocaleString():'-')+' ฿', STATUS_LABELS[j.status]||'-'];
+    return [j.serviceDate||'', c?.name||'-', dispPhone(j.customerPhone), typeLabel(j.serviceType), (jobTotal(j)?jobTotal(j).toLocaleString():'-')+' ฿', STATUS_LABELS[j.status]||'-']; // v128: ไม่มีเบอร์ = '-'
   });
   doc.autoTable({
     startY:65, head:[['วันที่','ลูกค้า','เบอร์โทร','ประเภทงาน','ค่าใช้จ่าย','สถานะ']], body:jobData,
