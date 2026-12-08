@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2E7D32">
 <meta name="description" content="FixPro — ระบบจัดการงานช่าง: จัดการลูกค้า งานซ่อม แจ้งเตือนบำรุงรักษา รายงานรายได้ และใบเสร็จ ใช้งานได้ทั้งออนไลน์และออฟไลน์">
-<link rel="manifest" href="manifest.webmanifest?v=128">
+<link rel="manifest" href="manifest.webmanifest?v=129">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>FixPro</title>
@@ -4050,7 +4050,7 @@ var _exitShownAt = 0;       // เวลาที่เปิดหน้าต�
 var _lastBackHandledAt = 0; // เวลาที่จัดการ "กดย้อนกลับ" ล่าสุด — กัน popstate+hashchange จับซ้ำ
 var _expectNoHash = false;  // ผู้ใช้เพิ่งยืนยันปิดแอป — ตำแหน่งประวัติที่ไม่มีรั้งโดยตั้งใจ
 var _exiting = false;       // v73: กำลังถอยออกจากแอปหลังยืนยันปิด — งดเฝ้ายาม/งดถามใหม่จนกว่าจะหลุดนอกแอป
-var APP_VERSION = 'v128';
+var APP_VERSION = 'v129';
 var _GUARD = '#g';
 var _hashAtBoot = location.hash; // hash ก่อนติดตั้งรั้ง (แยกกรณีโหลดซ้ำจากกรณีโหลดใหม่)
 var _guardOk = false;            // รั้งพร้อมชั้นฐานเรียบร้อยหรือยัง
@@ -4169,6 +4169,7 @@ function openAddCustomer() {
   document.getElementById('modal-customer-title').textContent = 'เพิ่มลูกค้าใหม่';
   ['cust-name','cust-phone','cust-mapurl','cust-line','cust-note','cust-edit-phone'].forEach(id => { var el = document.getElementById(id); if(el) el.value = ''; });
   document.getElementById('cust-phone').removeAttribute('readonly');
+  document.getElementById('cust-phone').setAttribute('placeholder', '08x-xxx-xxxx'); // v129: คืน placeholder เดิม (แก้ไขลูกค้าไม่มีเบอร์อาจเปลี่ยนไว้)
   toggleCustExtra(false);
   openModal('modal-customer');
 }
@@ -4177,8 +4178,10 @@ function openEditCustomer(phone) {
   if (!c) return;
   document.getElementById('modal-customer-title').textContent = 'แก้ไขข้อมูลลูกค้า';
   document.getElementById('cust-name').value = c.name || '';
-  document.getElementById('cust-phone').value = isNoPhoneKey(c.phone) ? '' : (c.phone || ''); // v128: ลูกค้าไม่มีเบอร์ = ช่องว่าง (ตัวตนยังเป็น key สังเคราะห์ตาม cust-edit-phone)
-  document.getElementById('cust-phone').setAttribute('readonly', true);
+  var noPh = isNoPhoneKey(c.phone); // v129: ลูกค้าไม่มีเบอร์ = ปลดล็อกช่องเบอร์ให้เพิ่มทีหลังได้ (บันทึกแล้วระบบย้ายตัวตน + เลื่อนงานทุกงานให้เอง)
+  document.getElementById('cust-phone').value = noPh ? '' : (c.phone || ''); // v128: ลูกค้าไม่มีเบอร์ = ช่องว่าง (ตัวตนยังเป็น key สังเคราะห์ตาม cust-edit-phone)
+  if (noPh) { document.getElementById('cust-phone').removeAttribute('readonly'); document.getElementById('cust-phone').setAttribute('placeholder', 'ใส่เบอร์เพื่อผูกกับลูกค้ารายนี้ (เพิ่มเบอร์ทีหลังได้)'); }
+  else document.getElementById('cust-phone').setAttribute('readonly', true);
   document.getElementById('cust-mapurl').value = custMapPin(c);
   document.getElementById('cust-line').value = c.line || '';
   document.getElementById('cust-note').value = c.note || '';
@@ -4192,8 +4195,19 @@ async function saveCustomer() {
   if (!name) { toast('กรุณากรอกชื่อลูกค้า', 'error'); return; }
   if (typedPhone && typedPhone.length < 9) { toast('กรุณากรอกเบอร์โทรให้ถูกต้อง', 'error'); return; } // v128: เบอร์ไม่บังคับ — แต่ถ้ากรอกต้องครบตามเดิม
   var editPhone = document.getElementById('cust-edit-phone').value;
-  var phone = editPhone || typedPhone || ('N' + Date.now()); // v128: แก้ไข = คงตัวตนเดิม (ช่อง readonly) · ลูกค้าใหม่ไม่กรอกเบอร์ = key สังเคราะห์ N+timestamp (เบอร์ = ตัวตนลูกค้า ตั้งครั้งเดียวตอนสร้าง)
-  if (!editPhone) {
+  var phone;
+  var migratedJobs = 0;
+  if (editPhone && isNoPhoneKey(editPhone) && typedPhone) {
+    // v129: เพิ่มเบอร์ทีหลังให้ลูกค้าที่ไม่มีเบอร์ — ย้ายตัวตน key สังเคราะห์ → เบอร์จริง + เลื่อนงานทุกงานไปผูกเบอร์ใหม่ (เบอร์สั้นเกินถูกจับที่ validate บนสุดแล้ว)
+    phone = typedPhone;
+    var existM = DB.customers.find(c => c.phone === phone);
+    if (existM) { toast('เบอร์โทรนี้มีในระบบแล้ว', 'error'); return; }
+    DB.jobs.forEach(function(j){ if (j.customerPhone === editPhone) { j.customerPhone = phone; migratedJobs++; lsSaveJobs(DB.jobs); if (db) db.collection('jobs').doc(j.id).set(j).catch(function(e){ console.warn('อัปงาน (ย้ายเบอร์) ไม่สำเร็จ — จะถูกอัปเองเมื่อแก้งานนั้นครั้งถัดไป:', e); }); } });
+    DB.customers = DB.customers.filter(function(c){ return c.phone !== editPhone; }); // ตัดรายการ key เก่าออกก่อนบันทึกใหม่ (กัน 2 แถว)
+  } else if (editPhone) {
+    phone = editPhone; // v128: แก้ไขลูกค้ามีเบอร์ = คงตัวตนเดิม (ช่อง readonly)
+  } else {
+    phone = typedPhone || ('N' + Date.now()); // v128: ลูกค้าใหม่ไม่กรอกเบอร์ = key สังเคราะห์ N+timestamp (เบอร์ = ตัวตนลูกค้า ตั้งครั้งเดียวตอนสร้าง)
     var exist = DB.customers.find(c => c.phone === phone);
     if (exist) { toast('เบอร์โทรนี้มีในระบบแล้ว', 'error'); return; }
   }
@@ -4208,11 +4222,15 @@ async function saveCustomer() {
     updatedAt: new Date().toISOString()
   });
   var cloudOk = await saveCustomerData(customer); // v39: รู้ทันทีว่าขึ้นคลาวด์จริงไหม
+  if (editPhone && phone !== editPhone && isNoPhoneKey(editPhone)) { // v129: เก็บกวาดตัวตนเก่าหลังย้าย key — tombstone (ถาวร) กัน ghost ซิงค์ + ลบ doc เก่าในคลาวด์
+    addTombstone(editPhone);
+    if (db) db.collection('customers').doc(editPhone).delete().catch(function(e){ console.warn('ลบ doc เก่า (ย้ายเบอร์) ไม่สำเร็จ — tombstone กันไม่ให้กลับมาแล้ว:', e); });
+  }
   window.__fpSkipDirtyOnce['modal-customer'] = true; // v87 ①: บันทึกแล้ว — ปิดฟอร์มได้เลยไม่ถาม dirty
   closeModal('modal-customer');
   refreshAll();
-  if (cloudOk) toast('บันทึกข้อมูลลูกค้าเรียบร้อย', 'success');
-  else toast('⚠️ บันทึกในเครื่องแล้ว แต่ยังไม่ขึ้นคลาวด์ — ออนไลน์เมื่อไหร่ระบบจะซิงค์ให้เอง', 'warning');
+  if (cloudOk) toast(migratedJobs ? 'บันทึกแล้ว — เพิ่มเบอร์ ' + phone + ' และย้ายประวัติงาน ' + migratedJobs + ' งานให้ผูกกับเบอร์ใหม่' : 'บันทึกข้อมูลลูกค้าเรียบร้อย', 'success');
+  else toast(migratedJobs ? '⚠️ บันทึกในเครื่องแล้ว — เพิ่มเบอร์และย้ายงาน ' + migratedJobs + ' งานเรียบร้อย แต่ยังไม่ขึ้นคลาวด์ (ออนไลน์เมื่อไหร่จะซิงค์ให้เอง)' : '⚠️ บันทึกในเครื่องแล้ว แต่ยังไม่ขึ้นคลาวด์ — ออนไลน์เมื่อไหร่ระบบจะซิงค์ให้เอง', 'warning');
 }
 
 function confirmDeleteCustomer(phone) {
