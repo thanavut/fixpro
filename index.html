@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2E7D32">
 <meta name="description" content="FixPro — ระบบจัดการงานช่าง: จัดการลูกค้า งานซ่อม แจ้งเตือนบำรุงรักษา รายงานรายได้ และใบเสร็จ ใช้งานได้ทั้งออนไลน์และออฟไลน์">
-<link rel="manifest" href="manifest.webmanifest?v=129">
+<link rel="manifest" href="manifest.webmanifest?v=130">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>FixPro</title>
@@ -1823,18 +1823,29 @@ body::after {
         <div class="type-selector" id="type-selector"></div>
         <input type="hidden" id="job-type" value="ac">
       </div>
+      <div class="form-group"> <!-- v130: ย้ายยี่ห้อ+รุ่นขึ้นล่างประเภทงานตามคำสั่งเจ้าของร้าน (เดิมอยู่เกือบท้ายฟอร์มต้องเลื่อนหา) — v83: ค่ารวมเก็บใน deviceInfo ต่อ (ค้นหา/CSV/ใบเสร็จ/LINE/การ์ดมือถือ ใช้เดิม) -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label class="form-label">🏷️ ยี่ห้อ</label>
+            <input type="text" class="form-control" id="job-brand" placeholder="เช่น Panasonic">
+          </div>
+          <div>
+            <label class="form-label">⚙️ รุ่น</label>
+            <input type="text" class="form-control" id="job-model" placeholder="เช่น DH-6NS1">
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">🔧 อาการเสีย</label>
+        <input type="text" class="form-control" id="job-symptom" placeholder="อาการที่ลูกค้าแจ้ง เช่น แอร์ไม่เย็น"> <!-- v130: ย้ายขึ้นมาต่อเครื่อง (เล่าเรื่องงานต่อเนื่อง งานอะไร→เครื่องไหน→เสียยังไง) -->
+      </div>
       <div class="form-group">
         <label class="form-label">📅 วันที่ <span class="req">*</span></label>
         <input type="date" class="form-control" id="job-date">
       </div>
-      <div class="form-group">
-        <label class="form-label">🧾 รายการซ่อม <span style="font-weight:500;font-size:11px;color:var(--text3);">ราคาไม่บังคับ (เว้นว่าง = 0 บาท)</span></label> <!-- v63 -->
-        <div class="ji-box">
-          <div id="job-items-list"></div>
-          <datalist id="ji-name-list"></datalist> <!-- v97: รายการ+ราคาที่เคยเก็บจากงานเก่า (renderItemNameDatalist) — เสนอตอนพิมพ์ เลือกแล้วเติมราคาให้ถ้าช่องราคาว่าง -->
-          <button type="button" class="ji-add" onclick="addJobItemRow()"><i class="fas fa-plus"></i> เพิ่มรายการ</button>
-          <div class="ji-subtotal"><span>รวมค่าซ่อม</span><span id="job-items-subtotal-val">0 ฿</span></div>
-        </div>
+      <div class="form-group"> <!-- v130: ค่าซ่อมช่องเดียวแทนลิสต์รายการซ่อม (v53) — ซ้ำซ้อนกับประเภทงาน ตามคำสั่งเจ้าของร้าน "ลบรายการซ่อมออกเหลือราคาไว้" — job.cost = ช่องนี้โดยตรง (งานเก่าที่มี items ยังแสดงรายการย่อยใน LINE/ใบเสร็จ/รายละเอียด/Excel ตามเดิม) -->
+        <label class="form-label">💰 ค่าซ่อม <span style="font-weight:500;font-size:11px;color:var(--text3);">ไม่ใส่ = 0 บาท · ค่าอะไหล่/ค่าบริการถึงบ้าน รวมในยอดเก็บเงินด้านล่าง</span></label>
+        <input type="number" class="form-control" id="job-cost" placeholder="0" min="0" inputmode="decimal" oninput="updateJobTotalPreview()">
       </div>
       <div class="form-group"> <!-- v100: แถวเดียว 3 ช่อง อะไหล่/จำนวนเงิน/ต้นทุน ตามคำขอเจ้าของร้าน — ย้ายช่องทุน (v98) จากหลังยอดรวมเก็บเงินมาไว้แถวนี้ + ช่องต้นทุนพื้นแดงอ่อน (.fc-cost) สื่อว่าเป็นเงินออกของร้าน ไม่ถูกเอาไปคำนวณยอดเก็บเงิน (เงินยัง = 1/4 แถวตาม v78 เพราะ 2fr:1fr:1fr) -->
         <label class="form-label">📦 ค่าอะไหล่ (รวมในยอดเก็บเงิน) · <span style="color:var(--danger);">🏷️ ต้นทุน (ร้านซื้อมา)</span></label>
@@ -1860,8 +1871,6 @@ body::after {
         <div id="job-total-preview" style="min-height:38px;padding:7px 11px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--primary-bg);color:var(--primary-d);font-weight:800;font-size:15px;display:flex;align-items:center;">0 ฿</div>
         <!-- v120: รายได้หลังหักทุนอะไหล่ — โชว์คู่กับยอดรวมเก็บเงินเมื่อจดทุนไว้ (ตามคำสั่งเจ้าของร้าน) -->
         <div id="job-net-preview" style="display:none;margin-top:6px;padding:7px 11px;border:1.5px dashed #FCA5A5;border-radius:var(--radius-sm);background:#FFF5F5;color:var(--danger);font-weight:700;font-size:13px;display:none;"></div>
-        <!-- v120: รายได้หลังหักทุนอะไหล่ — โชว์คู่กับยอดรวมเก็บเงินเมื่อจดทุนไว้ (ตามคำสั่งเจ้าของร้าน) -->
-        <div id="job-net-preview" style="display:none;margin-top:6px;padding:7px 11px;border:1.5px dashed #FCA5A5;border-radius:var(--radius-sm);background:#FFF5F5;color:var(--danger);font-weight:700;font-size:13px;display:none;"></div>
       </div>
       <!-- v100: ช่องทุนอะไหล่ (v98) ย้ายไปแถวเดียวกับ 📦 ค่าอะไหล่ด้านบนแล้ว (id #job-parts-cost คงเดิม — saveJob/openEditJob/resetJobModal/updateJobTotalPreview ไม่ต้องแก้) -->
       <!-- v84: แสดงทุกช่องตั้งแต่เปิดฟอร์ม · v85: ลบป้ายหัวข้อ "รายละเอียดเพิ่มเติม (ไม่บังคับ)" ออกตามคำขอเจ้าของร้าน — เหลือแต่ช่องกรอกล้วน -->
@@ -1870,23 +1879,6 @@ body::after {
         <label class="form-label">🔔 นัดหมายถัดไป</label>
         <input type="date" class="form-control" id="job-next-date">
         <div style="font-size:11px;color:var(--text3);">= วันบริการ + 1 ปี</div>
-      </div>
-      <div class="form-group">
-        <!-- v83: แยกช่องอุปกรณ์เดิม (📦 อุปกรณ์) เป็น 2 คอลัมน์ ยี่ห้อ/รุ่น ตามคำขอเจ้าของร้าน — ค่ารวมเก็บใน deviceInfo ต่อ (ค้นหา/CSV/ใบเสร็จ/LINE/การ์ดมือถือ ใช้เดิม) -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <div>
-            <label class="form-label">🏷️ ยี่ห้อ</label>
-            <input type="text" class="form-control" id="job-brand" placeholder="เช่น Panasonic">
-          </div>
-          <div>
-            <label class="form-label">⚙️ รุ่น</label>
-            <input type="text" class="form-control" id="job-model" placeholder="เช่น DH-6NS1">
-          </div>
-        </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">🔧 อาการเสีย</label>
-        <input type="text" class="form-control" id="job-symptom" placeholder="อาการที่ลูกค้าแจ้ง เช่น แอร์ไม่เย็น"> <!-- v61: ช่องอาการเสีย อยู่บนช่องรายละเอียด -->
       </div>
       <div class="form-group">
         <label class="form-label">📝 รายละเอียด</label>
@@ -3825,18 +3817,12 @@ function onFabClick() {
 // MODAL HELPERS
 // ============================================================
 // ยุบ/ขยายช่องไม่บังคับในฟอร์ม (มือถือเห็นแต่ช่องสำคัญ)
-// v53: ยอดสด = ผลรวมรายการซ่อม (จากแถวในกล่องรายการซ่อม) + ค่าเดินทาง — อัปเดตทันทีที่พิมพ์
-function _domItemsSum() {
-  var s = 0;
-  document.querySelectorAll('#job-items-list .jii-price').forEach(function(p) { s += parseFloat(p.value) || 0; });
-  return s;
-}
+// v130: ยอดสด = ค่าซ่อม (ช่องเดียว id job-cost) + ค่าบริการถึงบ้าน + ค่าอะไหล่ − ส่วนลด — อัปเดตทันทีที่พิมพ์ (ตัดลิสต์รายการซ่อม v53: ซ้ำซ้อนกับประเภทงาน ตามคำสั่งเจ้าของร้าน)
 function updateJobTotalPreview() {
-  var sum = _domItemsSum();
-  var sub = document.getElementById('job-items-subtotal-val');
-  if (sub) sub.textContent = sum.toLocaleString() + ' ฿';
   var el = document.getElementById('job-total-preview');
   if (!el) return;
+  var cEl = document.getElementById('job-cost');
+  var sum = parseFloat(cEl ? cEl.value : 0) || 0;
   var tEl = document.getElementById('job-travel');
   var pEl = document.getElementById('job-parts');
   var dEl = document.getElementById('job-discount');
@@ -3852,114 +3838,7 @@ function updateJobTotalPreview() {
   }
   el.textContent = (sum + t + p - d).toLocaleString() + ' ฿';
 }
-// ---------- v53: กล่องรายการซ่อมในโมดัลบันทึกงาน (1 แถว = ชื่อ + ราคา) — v54: ถอนปุ่มชื่อด่วนจากประเภทงานออก (ซ้ำซ้อนกับประเภทด้านบน พิมพ์ชื่อเองได้) ----------
-function jobItemRowHtml(name, price) {
-  return '<div class="ji-row">' +
-    '<input type="text" class="form-control jii-name" placeholder="ชื่อรายการ เช่น ล้างแอร์ 2 ตัว" list="ji-name-list" value="' + escAttr(name || '') + '" oninput="clearJobItemError(this)">' + // v97: list → datalist ราคาเคยเก็บ
-    '<input type="number" class="form-control jii-price" placeholder="0" min="0" inputmode="decimal" value="' + escAttr((price === null || price === undefined || price === '') ? '' : String(price)) + '" oninput="clearJobItemError(this);updateJobTotalPreview()">' +
-    '<button type="button" class="ji-del" onclick="removeJobItemRow(this)" title="ลบรายการนี้"><i class="fas fa-trash-can"></i></button>' +
-    '</div>';
-}
-function renderJobItemRows(rows) {
-  var el = document.getElementById('job-items-list');
-  if (!el) return;
-  var list = (rows && rows.length) ? rows : [{}];
-  el.innerHTML = list.map(function(r) { return jobItemRowHtml(r && r.name, r && r.price); }).join('');
-  updateJobTotalPreview();
-}
-function addJobItemRow(name, price) {
-  var el = document.getElementById('job-items-list');
-  if (!el) return;
-  el.insertAdjacentHTML('beforeend', jobItemRowHtml(name || '', (price === null || price === undefined) ? '' : price));
-  var last = el.querySelector('.ji-row:last-child');
-  if (last) {
-    var inp = (name && String(name).length) ? last.querySelector('.jii-price') : last.querySelector('.jii-name');
-    if (inp) inp.focus();
-  }
-  updateJobTotalPreview();
-}
-function removeJobItemRow(btn) {
-  var row = btn && btn.closest ? btn.closest('.ji-row') : null;
-  if (!row) return;
-  var el = document.getElementById('job-items-list');
-  row.remove();
-  if (el && el.querySelectorAll('.ji-row').length === 0) el.innerHTML = jobItemRowHtml('', '');
-  updateJobTotalPreview();
-}
-function readJobItemRows() {
-  return Array.prototype.map.call(document.querySelectorAll('#job-items-list .ji-row'), function(r) {
-    var n = r.querySelector('.jii-name'), p = r.querySelector('.jii-price');
-    return {
-      name: n ? n.value.trim() : '',
-      price: p ? (parseFloat(p.value) || 0) : 0,
-      hasName: !!(n && n.value.trim()),
-      hasPrice: !!(p && String(p.value).trim() !== '')
-    };
-  });
-}
-function clearJobItemError(inp) {
-  var row = inp && inp.closest ? inp.closest('.ji-row') : null;
-  if (row) row.classList.remove('ji-error');
-}
-function markPartialItemRows() { // v63: เน้นเฉพาะแถวใส่ราคาแต่ไม่มีชื่อ — มีชื่ออย่างเดียว (ราคาเว้นว่าง/0) บันทึกได้แล้ว
-  document.querySelectorAll('#job-items-list .ji-row').forEach(function(r) {
-    var n = r.querySelector('.jii-name'), p = r.querySelector('.jii-price');
-    var hasName = !!(n && n.value.trim()), hasPrice = !!(p && String(p.value).trim() !== '');
-    r.classList.toggle('ji-error', !hasName && hasPrice);
-  });
-}
-// ============================================================
-// v97: จำราคาที่เคยเก็บ — รวมชื่อรายการ+ราคาล่าสุดจากงานเก่าทั้งหมด (เรียงงานล่าสุดก่อน งานเก่าแพ้)
-// เสนอเป็น datalist ตอนพิมพ์ช่องชื่อ (ไม่มีปุ่มเพิ่ม/ไม่แทรกแถว — ต่างจากชิปด่วน v53 ที่ถอนไปใน v54)
-// เลือก/พิมพ์ชื่อจบ (event change) = เติมราคาให้เฉพาะช่องราคาที่ยังว่าง ไม่ทับที่ผู้ใช้กรอกเอง
-// ============================================================
-function renderItemNameDatalist() {
-  var dl = document.getElementById('ji-name-list');
-  if (!dl) return;
-  var book = {};
-  sortByLatest(DB.jobs, touchOfJob).forEach(function(j) {
-    var its = jobItems(j); if (!its) return;
-    its.forEach(function(it) {
-      var nm = (it && it.name ? String(it.name).trim() : '');
-      if (!nm) return;
-      var key = nm.toLowerCase();
-      if (!(key in book)) book[key] = { name: nm, price: parseFloat(it.price) || 0 };
-    });
-  });
-  dl.innerHTML = Object.keys(book).map(function(k) {
-    var b = book[k];
-    return '<option value="' + escAttr(b.name) + '"' + (b.price > 0 ? ' label="' + escAttr(b.name + ' (' + b.price.toLocaleString() + ' ฿)') + '"' : '') + '></option>';
-  }).join('');
-  var box = document.getElementById('job-items-list'); // ผูก autofill ครั้งเดียว (guard กัน bind ซ้ำ — ฟังก์ชันนี้ถูกเรียกทุกครั้งที่เปิดฟอร์ม)
-  if (box && !box.__jiAutofillBound) {
-    box.__jiAutofillBound = true;
-    box.addEventListener('change', function(e) {
-      if (e.target && e.target.classList && e.target.classList.contains('jii-name')) autofillItemPrice(e.target);
-    });
-  }
-}
-function autofillItemPrice(inp) {
-  var nm = ((inp && inp.value) || '').trim().toLowerCase();
-  if (!nm) return;
-  var hit = null; // ราคาล่าสุดของชื่อนี้ (null = ไม่เคยเก็บชื่อนี้)
-  sortByLatest(DB.jobs, touchOfJob).some(function(j) {
-    var its = jobItems(j); if (!its) return false;
-    return its.some(function(it) {
-      if (it && String(it.name || '').trim().toLowerCase() === nm) { hit = parseFloat(it.price) || 0; return true; }
-      return false;
-    });
-  });
-  if (hit === null || !(hit > 0)) return; // ราคา 0 (ไม่ได้กรอก) = ไม่เติม
-  var row = inp.closest ? inp.closest('.ji-row') : null;
-  if (!row) return;
-  var p = row.querySelector('.jii-price');
-  if (p && String(p.value).trim() === '') { p.value = String(hit); updateJobTotalPreview(); }
-}
-function collectJobItems() {
-  var rows = readJobItemRows();
-  var items = rows.filter(function(r) { return r.hasName; }).map(function(r) { return { name: r.name, price: r.price }; }); // v63: ราคาไม่บังคับ — แถวมีชื่ออย่างเดียวบันทึกได้ = 0 บาท ตามคำสั่งเจ้าของร้าน
-  return { rows: rows, items: items, hasAny: rows.some(function(r) { return r.hasName || r.hasPrice; }), partial: rows.some(function(r) { return !r.hasName && r.hasPrice; }) }; // v63: partial = ใส่ราคาแต่ไม่มีชื่อเท่านั้น (เดิม v53: กรอกครึ่งเดียวห้ามบันทึก)
-}
+// v130: ลบกล่องรายการซ่อมทั้งชุด (jobItemRowHtml/renderJobItemRows/addJobItemRow/removeJobItemRow/readJobItemRows/clearJobItemError/markPartialItemRows/renderItemNameDatalist/autofillItemPrice/collectJobItems) — ซ้ำซ้อนกับประเภทงาน แทนด้วยช่อง 💰 ค่าซ่อม เดียว (งานเก่าที่มี items แสดงผลตามเดิมผ่าน jobItems() null-fallback จาก v53)
 // v84: ทุกช่องแสดงตั้งแต่เปิดฟอร์มแล้ว (ไม่มีการยุบ) — ฟังก์ชันคงไว้ให้ผู้เรียก openEditJob/resetJobModal ทำหน้าที่แค่บังคับแสดง
 function toggleJobExtra(force) {
   var el = document.getElementById('job-extra'); if (!el) return;
@@ -4050,7 +3929,7 @@ var _exitShownAt = 0;       // เวลาที่เปิดหน้าต�
 var _lastBackHandledAt = 0; // เวลาที่จัดการ "กดย้อนกลับ" ล่าสุด — กัน popstate+hashchange จับซ้ำ
 var _expectNoHash = false;  // ผู้ใช้เพิ่งยืนยันปิดแอป — ตำแหน่งประวัติที่ไม่มีรั้งโดยตั้งใจ
 var _exiting = false;       // v73: กำลังถอยออกจากแอปหลังยืนยันปิด — งดเฝ้ายาม/งดถามใหม่จนกว่าจะหลุดนอกแอป
-var APP_VERSION = 'v129';
+var APP_VERSION = 'v130';
 var _GUARD = '#g';
 var _hashAtBoot = location.hash; // hash ก่อนติดตั้งรั้ง (แยกกรณีโหลดซ้ำจากกรณีโหลดใหม่)
 var _guardOk = false;            // รั้งพร้อมชั้นฐานเรียบร้อยหรือยัง
@@ -4277,10 +4156,9 @@ function openEditJob(jobId) {
   document.getElementById('job-type').value = j.serviceType || 'repair';
   document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
   document.querySelector('.type-card[data-type="' + CSS.escape(j.serviceType||'repair') + '"]')?.classList.add('selected'); // v102: CSS.escape — ประเภทงานจากคลาวด์ที่มี " เดิมทำโมดัลแก้ไขเปิดไม่ได้เลย (querySelector พัง)
-  var _its = jobItems(j);
-  if (_its) renderJobItemRows(_its); // งานใหม่ที่มีรายการย่อย — เปิดครบทุกแถว
-  else if ((parseFloat(j.cost) || 0) > 0) renderJobItemRows([{ name: 'ค่าซ่อม', price: Number(j.cost) }]); // v53: งานเก่าแสดงเป็นรายการเดียวชื่อ ค่าซ่อม (ไม่เขียนกลับข้อมูลจริง เปลี่ยนจริงเมื่อกดบันทึก)
-  else renderJobItemRows(null); // งานเก่าไม่มีราคา = แถวว่าง 1 แถว
+  var _c0 = parseFloat(j.cost) || 0;
+  if (!_c0) _c0 = jobItemsSum(jobItems(j)) || 0; // v130: งานเก่า cost 0 แต่มี items — ใช้ผลรวมเดิมชั่วคราว (บันทึกแล้วเขียนเป็น cost จริง items เดิมคงอยู่)
+  document.getElementById('job-cost').value = _c0 > 0 ? String(_c0) : ''; // v130: ค่าซ่อมช่องเดียว (ตัดลิสต์รายการซ่อม v53)
   document.getElementById('job-travel').value = (j.travel ? Number(j.travel) : '');
   document.getElementById('job-parts').value = (jobParts(j) ? jobParts(j) : ''); // v75: ค่าอะไหล่เดิมตอนแก้ไขงาน
   document.getElementById('job-parts-name').value = jobPartsName(j); // v76: ชื่ออะไหล่เดิมตอนแก้ไขงาน
@@ -4308,8 +4186,7 @@ function resetJobModal() {
   document.getElementById('job-date').value = todayStr();
   var firstType = firstEnabledTypeId();
   document.getElementById('job-type').value = firstType;
-  renderJobItemRows(null);
-  renderItemNameDatalist(); // v97: เติม datalist ราคาเคยเก็บทุกครั้งที่เปิดฟอร์ม (งานใหม่+แก้ไข ผ่าน resetJobModal ทั้งคู่)
+  document.getElementById('job-cost').value = ''; // v130: ล้างค่าซ่อมเมื่อเปิดงานใหม่
   document.getElementById('job-travel').value = '';
   document.getElementById('job-parts').value = ''; // v75: ล้างค่าอะไหล่เมื่อเปิดงานใหม่
   document.getElementById('job-parts-name').value = ''; // v76: ล้างชื่ออะไหล่เมื่อเปิดงานใหม่
@@ -4367,12 +4244,7 @@ async function _doSaveJob() {
   var type = document.getElementById('job-type').value;
   if (!phone) { toast('กรุณาเลือกลูกค้า', 'error'); return; }
   if (!date) { toast('กรุณาเลือกวันที่', 'error'); return; }
-  var col = collectJobItems();
-  if (col.partial) { // v53: แถวว่างทั้งแถวปล่อยผ่านได้ · v63: ราคาไม่บังคับ (เว้นว่าง = 0 บาท) — เน้นเฉพาะแถวใส่ราคาแต่ไม่มีชื่อ
-    markPartialItemRows();
-    toast('กรอกชื่อรายการให้ครบทุกแถวก่อนบันทึก (ช่องราคาเว้นว่างได้ = 0 บาท)', 'error');
-    return;
-  }
+  // v130: ตัดตัวเก็บลิสต์รายการซ่อม (collectJobItems) — ค่าซ่อมอ่านจากช่องเดียวด้านล่าง
   var uploadedPhotos = [];
   var droppedPhotos = 0;
   // v58: อัปพร้อมกันทุกรูป (Promise.all) — เดิมรอทีละรูป 3 รูป = ช้า 3 เท่า
@@ -4395,8 +4267,8 @@ async function _doSaveJob() {
     customerPhone: phone,
     serviceDate: date,
     serviceType: type,
-    cost: String(col.items.length ? jobItemsSum(col.items) : 0), // v53: cost = ผลรวมรายการซ่อมอัตโนมัติ (ไม่รวมค่าเดินทาง)
-    items: col.items.length ? col.items : null,
+    cost: String(parseFloat(document.getElementById('job-cost').value) || 0), // v130: ค่าซ่อมจากช่องเดียว (ตัดลิสต์รายการซ่อม v53 ตามคำสั่งเจ้าของร้าน — ไม่รวมค่าเดินทาง/อะไหล่)
+    items: editId ? ((DB.jobs.find(function(x){ return x.id === editId; }) || {}).items || null) : null, // v130: ฟอร์มไม่มีลิสต์แล้ว — แก้ไขงานเก่าคง items เดิมไว้ (LINE/ใบเสร็จ/รายละเอียด/Excel แสดงตามเดิม) · งานใหม่ไม่มี items
     travel: parseFloat(document.getElementById('job-travel').value) || 0,
     parts: parseFloat(document.getElementById('job-parts').value) || 0, // v75: ค่าอะไหล่ (จำนวนเงิน บาท) — รวมในยอดเก็บเงิน
     partsName: document.getElementById('job-parts-name').value.trim(), // v76: ชื่ออะไหล่ (แสดงในไทม์ไลน์/ใบเสร็จ)
