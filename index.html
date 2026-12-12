@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2E7D32">
 <meta name="description" content="FixPro — ระบบจัดการงานช่าง: จัดการลูกค้า งานซ่อม แจ้งเตือนบำรุงรักษา รายงานรายได้ และใบเสร็จ ใช้งานได้ทั้งออนไลน์และออฟไลน์">
-<link rel="manifest" href="manifest.webmanifest?v=130">
+<link rel="manifest" href="manifest.webmanifest?v=131">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>FixPro</title>
@@ -124,7 +124,7 @@ input, select, textarea, button { font-family: inherit; }
 .form-label .req { color: var(--danger); font-weight: 700; margin-left: 1px; }
 .form-control {
   width: 100%; padding: 7px 11px; border: 1.5px solid var(--border);
-  border-radius: var(--radius-sm); background: var(--bg); color: var(--text);
+  border-radius: var(--radius-sm); background: var(--surface); color: var(--text);
   font-size: 14px; transition: var(--transition); outline: none; min-height: 38px; font-family: inherit;
 }
 .form-control:focus { border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 3px rgba(46,125,50,0.12); }
@@ -1818,6 +1818,10 @@ body::after {
         <label class="form-label">ลูกค้า <span class="req">*</span></label>
         <input type="text" class="form-control" id="job-customer-name" placeholder="ชื่อลูกค้า" readonly style="background:var(--bg);">
       </div>
+      <div class="form-group"> <!-- v131: ย้ายวันที่ขึ้นใต้ชื่อลูกค้าตามคำสั่งเจ้าของร้าน (เดิมอยู่หลังอาการเสีย) + ลดความยาวช่องจากเต็มแถวเหลือ 190px ให้พอดีกับตัวเลขวันที่ -->
+        <label class="form-label">📅 วันที่ <span class="req">*</span></label>
+        <input type="date" class="form-control" id="job-date" style="max-width:190px;">
+      </div>
       <div class="form-group">
         <label class="form-label">ประเภทงาน <span class="req">*</span></label>
         <div class="type-selector" id="type-selector"></div>
@@ -1839,9 +1843,9 @@ body::after {
         <label class="form-label">🔧 อาการเสีย</label>
         <input type="text" class="form-control" id="job-symptom" placeholder="อาการที่ลูกค้าแจ้ง เช่น แอร์ไม่เย็น"> <!-- v130: ย้ายขึ้นมาต่อเครื่อง (เล่าเรื่องงานต่อเนื่อง งานอะไร→เครื่องไหน→เสียยังไง) -->
       </div>
-      <div class="form-group">
-        <label class="form-label">📅 วันที่ <span class="req">*</span></label>
-        <input type="date" class="form-control" id="job-date">
+      <div class="form-group"> <!-- v131: ย้ายรายละเอียดมาต่ออาการเสียตามคำสั่งเจ้าของร้าน (เดิมอยู่ท้ายฟอร์มหลังนัดหมาย — เล่าเรื่องต่อเนื่อง เสียยังไง→ซ่อมยังไง ก่อนถึงช่วงเงิน) -->
+        <label class="form-label">📝 รายละเอียด</label>
+        <textarea class="form-control" id="job-desc" placeholder="วิธีซ่อม อะไหล่..." oninput="autosizeJobDesc()"></textarea> <!-- v63: ขยายสูงตามข้อความอัตโนมัติ -->
       </div>
       <div class="form-group"> <!-- v130: ค่าซ่อมช่องเดียวแทนลิสต์รายการซ่อม (v53) — ซ้ำซ้อนกับประเภทงาน ตามคำสั่งเจ้าของร้าน "ลบรายการซ่อมออกเหลือราคาไว้" — job.cost = ช่องนี้โดยตรง (งานเก่าที่มี items ยังแสดงรายการย่อยใน LINE/ใบเสร็จ/รายละเอียด/Excel ตามเดิม) -->
         <label class="form-label">💰 ค่าซ่อม <span style="font-weight:500;font-size:11px;color:var(--text3);">ไม่ใส่ = 0 บาท · ค่าอะไหล่/ค่าบริการถึงบ้าน รวมในยอดเก็บเงินด้านล่าง</span></label>
@@ -1879,10 +1883,6 @@ body::after {
         <label class="form-label">🔔 นัดหมายถัดไป</label>
         <input type="date" class="form-control" id="job-next-date">
         <div style="font-size:11px;color:var(--text3);">= วันบริการ + 1 ปี</div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">📝 รายละเอียด</label>
-        <textarea class="form-control" id="job-desc" placeholder="วิธีซ่อม อะไหล่..." oninput="autosizeJobDesc()"></textarea> <!-- v63: ขยายสูงตามข้อความอัตโนมัติ -->
       </div>
       <div class="form-group">
         <label class="form-label">สถานะ</label>
@@ -3929,7 +3929,7 @@ var _exitShownAt = 0;       // เวลาที่เปิดหน้าต�
 var _lastBackHandledAt = 0; // เวลาที่จัดการ "กดย้อนกลับ" ล่าสุด — กัน popstate+hashchange จับซ้ำ
 var _expectNoHash = false;  // ผู้ใช้เพิ่งยืนยันปิดแอป — ตำแหน่งประวัติที่ไม่มีรั้งโดยตั้งใจ
 var _exiting = false;       // v73: กำลังถอยออกจากแอปหลังยืนยันปิด — งดเฝ้ายาม/งดถามใหม่จนกว่าจะหลุดนอกแอป
-var APP_VERSION = 'v130';
+var APP_VERSION = 'v131';
 var _GUARD = '#g';
 var _hashAtBoot = location.hash; // hash ก่อนติดตั้งรั้ง (แยกกรณีโหลดซ้ำจากกรณีโหลดใหม่)
 var _guardOk = false;            // รั้งพร้อมชั้นฐานเรียบร้อยหรือยัง
