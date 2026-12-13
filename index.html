@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2E7D32">
 <meta name="description" content="FixPro — ระบบจัดการงานช่าง: จัดการลูกค้า งานซ่อม แจ้งเตือนบำรุงรักษา รายงานรายได้ และใบเสร็จ ใช้งานได้ทั้งออนไลน์และออฟไลน์">
-<link rel="manifest" href="manifest.webmanifest?v=131">
+<link rel="manifest" href="manifest.webmanifest?v=132">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>FixPro</title>
@@ -1816,11 +1816,20 @@ body::after {
     <div class="modal-body">
       <div class="form-group">
         <label class="form-label">ลูกค้า <span class="req">*</span></label>
-        <input type="text" class="form-control" id="job-customer-name" placeholder="ชื่อลูกค้า" readonly style="background:var(--bg);">
+        <input type="text" class="form-control" id="job-customer-name" placeholder="ชื่อลูกค้า" readonly> <!-- v132: ตัดพื้นเทา (var(--bg)) ตามคำสั่งเจ้าของร้าน "ช่องชื่อลูกค้าไม่เอาพื้นเทา" — พื้นขาวเท่าช่องอื่น (.form-control ขาว) คง readonly เดิม (ชื่อมาจากปุ่มเลือกลูกค้า) -->
       </div>
-      <div class="form-group"> <!-- v131: ย้ายวันที่ขึ้นใต้ชื่อลูกค้าตามคำสั่งเจ้าของร้าน (เดิมอยู่หลังอาการเสีย) + ลดความยาวช่องจากเต็มแถวเหลือ 190px ให้พอดีกับตัวเลขวันที่ -->
-        <label class="form-label">📅 วันที่ <span class="req">*</span></label>
-        <input type="date" class="form-control" id="job-date" style="max-width:190px;">
+      <div class="form-group"> <!-- v132: ย้าย 🔔 นัดหมายถัดไป มาแถวเดียวกับ 📅 วันที่ ขนาดเท่ากันคนละครึ่งตามคำสั่งเจ้าของร้าน — id job-remind-row คงเดิม (onJobTypeChange ยังโชว์/ซ่อนตามประเภทงาน + เติมวันบริการ+1 ปี เหมือนเดิม — งานไม่ใช่ remind type ช่องวันที่ยังอยู่ครึ่งซ้าย) · ตัด max-width:190px ของ v131 เพราะครึ่งแถวสั้นพอดี ปฏิทินกดเลือกวันเองได้ครบทั้งสองช่อง -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;">
+          <div>
+            <label class="form-label">📅 วันที่ <span class="req">*</span></label>
+            <input type="date" class="form-control" id="job-date">
+          </div>
+          <div id="job-remind-row">
+            <label class="form-label">🔔 นัดหมายถัดไป</label>
+            <input type="date" class="form-control" id="job-next-date">
+            <div style="font-size:11px;color:var(--text3);">= วันบริการ + 1 ปี</div>
+          </div>
+        </div>
       </div>
       <div class="form-group">
         <label class="form-label">ประเภทงาน <span class="req">*</span></label>
@@ -1847,9 +1856,18 @@ body::after {
         <label class="form-label">📝 รายละเอียด</label>
         <textarea class="form-control" id="job-desc" placeholder="วิธีซ่อม อะไหล่..." oninput="autosizeJobDesc()"></textarea> <!-- v63: ขยายสูงตามข้อความอัตโนมัติ -->
       </div>
-      <div class="form-group"> <!-- v130: ค่าซ่อมช่องเดียวแทนลิสต์รายการซ่อม (v53) — ซ้ำซ้อนกับประเภทงาน ตามคำสั่งเจ้าของร้าน "ลบรายการซ่อมออกเหลือราคาไว้" — job.cost = ช่องนี้โดยตรง (งานเก่าที่มี items ยังแสดงรายการย่อยใน LINE/ใบเสร็จ/รายละเอียด/Excel ตามเดิม) -->
-        <label class="form-label">💰 ค่าซ่อม <span style="font-weight:500;font-size:11px;color:var(--text3);">ไม่ใส่ = 0 บาท · ค่าอะไหล่/ค่าบริการถึงบ้าน รวมในยอดเก็บเงินด้านล่าง</span></label>
-        <input type="number" class="form-control" id="job-cost" placeholder="0" min="0" inputmode="decimal" oninput="updateJobTotalPreview()">
+      <div class="form-group"> <!-- v132: 💰 ค่าซ่อม + 🚗 ค่าบริการถึงบ้าน + 🎁 ส่วนลด แถวเดียวกันแบ่งเท่ากัน 3 ช่อง (ย้าย 2 ช่องจากหลังแถวอะไหล่ — เงิน 3 ช่องเก็บรวมกันก่อนถึงยอดรวม) — label แยกแถวตัวเอง (grid คู่) ให้ช่องกรอกตรงแนวเดียวกันแม้ label ตัวหนังสือยาวไม่เท่ากัน · id คงเดิมทุกช่อง updateJobTotalPreview/saveJob/openEditJob/resetJobModal ไม่ต้องแก้ (v130: ค่าซ่อมช่องเดียวแทนลิสต์รายการซ่อม v53 · v127: คำ ค่าเดินทาง → ค่าบริการถึงบ้าน) -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <label class="form-label" style="margin-bottom:0;">💰 ค่าซ่อม</label>
+          <label class="form-label" style="margin-bottom:0;">🚗 ค่าบริการถึงบ้าน</label>
+          <label class="form-label" style="margin-bottom:0;">🎁 ส่วนลด</label>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px;">
+          <input type="number" class="form-control" id="job-cost" placeholder="0" min="0" inputmode="decimal" oninput="updateJobTotalPreview()">
+          <input type="number" class="form-control" id="job-travel" placeholder="0" min="0" oninput="updateJobTotalPreview()">
+          <input type="number" class="form-control" id="job-discount" placeholder="0" min="0" inputmode="decimal" oninput="updateJobTotalPreview()">
+        </div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px;">ไม่ใส่ = 0 บาท · ค่าอะไหล่/ค่าบริการถึงบ้าน รวมในยอดเก็บเงินด้านล่าง</div>
       </div>
       <div class="form-group"> <!-- v100: แถวเดียว 3 ช่อง อะไหล่/จำนวนเงิน/ต้นทุน ตามคำขอเจ้าของร้าน — ย้ายช่องทุน (v98) จากหลังยอดรวมเก็บเงินมาไว้แถวนี้ + ช่องต้นทุนพื้นแดงอ่อน (.fc-cost) สื่อว่าเป็นเงินออกของร้าน ไม่ถูกเอาไปคำนวณยอดเก็บเงิน (เงินยัง = 1/4 แถวตาม v78 เพราะ 2fr:1fr:1fr) -->
         <label class="form-label">📦 ค่าอะไหล่ (รวมในยอดเก็บเงิน) · <span style="color:var(--danger);">🏷️ ต้นทุน (ร้านซื้อมา)</span></label>
@@ -1860,16 +1878,6 @@ body::after {
         </div>
         <div style="font-size:11px;color:var(--text3);margin-top:4px;">🏷️ ต้นทุน = ราคาที่ร้านซื้ออะไหล่มา (ไม่บังคับ เว้นว่างได้) · ใช้คำนวณกำไรในหน้ารายงาน · <span style="color:var(--success);font-weight:600;">ไม่รวมในยอดเก็บเงิน</span></div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;">
-        <div class="form-group">
-          <label class="form-label">🚗 ค่าบริการถึงบ้าน (ไปซ่อมข้างนอก)</label> <!-- v127: เปลี่ยนคำ ค่าเดินทาง → ค่าบริการถึงบ้าน ตามคำสั่งเจ้าของร้านหลังเสนอทางเลือก (อบอุ่น เป็นมิตร เข้ากับร้านชุมชน) — คงหมายเหตุไว้ให้จำง่าย -->
-          <input type="number" class="form-control" id="job-travel" placeholder="0" min="0" oninput="updateJobTotalPreview()">
-        </div>
-        <div class="form-group">
-          <label class="form-label">🎁 ส่วนลด (จำนวนเงิน)</label>
-          <input type="number" class="form-control" id="job-discount" placeholder="0" min="0" inputmode="decimal" oninput="updateJobTotalPreview()">
-        </div>
-      </div>
       <div class="form-group">
         <label class="form-label">🧮 ยอดรวมเก็บเงิน</label>
         <div id="job-total-preview" style="min-height:38px;padding:7px 11px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--primary-bg);color:var(--primary-d);font-weight:800;font-size:15px;display:flex;align-items:center;">0 ฿</div>
@@ -1879,11 +1887,6 @@ body::after {
       <!-- v100: ช่องทุนอะไหล่ (v98) ย้ายไปแถวเดียวกับ 📦 ค่าอะไหล่ด้านบนแล้ว (id #job-parts-cost คงเดิม — saveJob/openEditJob/resetJobModal/updateJobTotalPreview ไม่ต้องแก้) -->
       <!-- v84: แสดงทุกช่องตั้งแต่เปิดฟอร์ม · v85: ลบป้ายหัวข้อ "รายละเอียดเพิ่มเติม (ไม่บังคับ)" ออกตามคำขอเจ้าของร้าน — เหลือแต่ช่องกรอกล้วน -->
       <div id="job-extra">
-      <div class="form-group" id="job-remind-row">
-        <label class="form-label">🔔 นัดหมายถัดไป</label>
-        <input type="date" class="form-control" id="job-next-date">
-        <div style="font-size:11px;color:var(--text3);">= วันบริการ + 1 ปี</div>
-      </div>
       <div class="form-group">
         <label class="form-label">สถานะ</label>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -3929,7 +3932,7 @@ var _exitShownAt = 0;       // เวลาที่เปิดหน้าต�
 var _lastBackHandledAt = 0; // เวลาที่จัดการ "กดย้อนกลับ" ล่าสุด — กัน popstate+hashchange จับซ้ำ
 var _expectNoHash = false;  // ผู้ใช้เพิ่งยืนยันปิดแอป — ตำแหน่งประวัติที่ไม่มีรั้งโดยตั้งใจ
 var _exiting = false;       // v73: กำลังถอยออกจากแอปหลังยืนยันปิด — งดเฝ้ายาม/งดถามใหม่จนกว่าจะหลุดนอกแอป
-var APP_VERSION = 'v131';
+var APP_VERSION = 'v132';
 var _GUARD = '#g';
 var _hashAtBoot = location.hash; // hash ก่อนติดตั้งรั้ง (แยกกรณีโหลดซ้ำจากกรณีโหลดใหม่)
 var _guardOk = false;            // รั้งพร้อมชั้นฐานเรียบร้อยหรือยัง
