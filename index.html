@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="FixPro — ระบบจัดการงานช่าง: จัดการลูกค้า งานซ่อม แจ้งเตือนบำรุงรักษา รายงานรายได้ และใบเสร็จ ใช้งานได้ทั้งออนไลน์และออฟไลน์">
-<link rel="manifest" href="manifest.webmanifest?v=139">
+<link rel="manifest" href="manifest.webmanifest?v=140">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>FixPro</title>
@@ -1789,7 +1789,7 @@ body::after {
            คืนช่อง ลิงก์ Google Maps/พิกัดบ้าน + ปุ่ม GPS แสดงปกติ (ทุกช่องมองเห็นตั้งแต่เปิดฟอร์ม ไม่มีหัวข้อกดกาง) -->
       <div class="form-group">
         <label class="form-label"><i class="fas fa-map-location-dot" style="color:var(--primary);"></i> ลิงก์ Google Maps / พิกัดบ้าน</label>
-        <input type="text" class="form-control" id="cust-mapurl" placeholder="วางลิงก์ที่แชร์จาก Google Maps เช่น https://maps.app.goo.gl/...">
+        <input type="text" class="form-control" id="cust-mapurl" placeholder="วางลิงก์ที่แชร์จาก Google Maps">
         <button type="button" class="btn btn-info btn-sm" style="width:100%;margin-top:6px;" onclick="useCurrentLocation(this)"><i class="fas fa-location-crosshairs"></i> ใช้พิกัดปัจจุบัน (GPS)</button>
       </div>
       <div id="cust-extra">
@@ -1841,13 +1841,13 @@ body::after {
         <input type="hidden" id="job-type" value="ac">
       </div>
       <div class="form-group"> <!-- v130: ย้ายยี่ห้อ+รุ่นขึ้นล่างประเภทงานตามคำสั่งเจ้าของร้าน (เดิมอยู่เกือบท้ายฟอร์มต้องเลื่อนหา) — v83: ค่ารวมเก็บใน deviceInfo ต่อ (ค้นหา/CSV/ใบเสร็จ/LINE/การ์ดมือถือ ใช้เดิม) -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"> <!-- v138: ลบแถวป้าย ยี่ห้อ/รุ่น ย้ายคำเข้า placeholder ตามคำสั่งเจ้าของร้าน (ฟอร์มสั้นลงไม่ต้องเลื่อนมาก) · id คงเดิม -->
-          <input type="text" class="form-control" id="job-brand" placeholder="ยี่ห้อ เช่น Panasonic">
-          <input type="text" class="form-control" id="job-model" placeholder="รุ่น เช่น DH-6NS1">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"> <!-- v138: ลบแถวป้าย ยี่ห้อ/รุ่น ย้ายคำเข้า placeholder ตามคำสั่งเจ้าของร้าน (ฟอร์มสั้นลงไม่ต้องเลื่อนมาก) · v140: ตัด "เช่น ..." ออกจาก placeholder ทุกช่องทั้งแอป (ยี่ห้อ/รุ่น/อาการเสีย/อะไหล่/ลิงก์แผนที่) ตามคำสั่งเจ้าของร้าน "ในช่องแนะนำกรอก ไม่ต้องมี เช่น..." · id คงเดิม -->
+          <input type="text" class="form-control" id="job-brand" placeholder="ยี่ห้อ">
+          <input type="text" class="form-control" id="job-model" placeholder="รุ่น">
         </div>
       </div>
       <div class="form-group">
-        <input type="text" class="form-control" id="job-symptom" placeholder="อาการเสียที่ลูกค้าแจ้ง เช่น แอร์ไม่เย็น"> <!-- v138: ลบแถวป้ายย้ายคำเข้า placeholder ตามคำสั่งเจ้าของร้าน · v130: ย้ายขึ้นมาต่อเครื่อง (เล่าเรื่องงานต่อเนื่อง งานอะไร→เครื่องไหน→เสียยังไง) -->
+        <input type="text" class="form-control" id="job-symptom" placeholder="อาการเสียที่ลูกค้าแจ้ง"> <!-- v138: ลบแถวป้ายย้ายคำเข้า placeholder ตามคำสั่งเจ้าของร้าน · v130: ย้ายขึ้นมาต่อเครื่อง (เล่าเรื่องงานต่อเนื่อง งานอะไร→เครื่องไหน→เสียยังไง) -->
       </div>
       <div class="form-group"> <!-- v131: ย้ายรายละเอียดมาต่ออาการเสียตามคำสั่งเจ้าของร้าน (เดิมอยู่ท้ายฟอร์มหลังนัดหมาย — เล่าเรื่องต่อเนื่อง เสียยังไง→ซ่อมยังไง ก่อนถึงช่วงเงิน) -->
         <textarea class="form-control" id="job-desc" placeholder="รายละเอียด วิธีซ่อม อะไหล่..." oninput="autosizeJobDesc()"></textarea> <!-- v138: ลบแถวป้ายย้ายคำเข้า placeholder ตามคำสั่งเจ้าของร้าน · v63: ขยายสูงตามข้อความอัตโนมัติ -->
@@ -1867,7 +1867,7 @@ body::after {
       <div class="form-group"> <!-- v100: แถวเดียว 3 ช่อง อะไหล่/จำนวนเงิน/ต้นทุน ตามคำขอเจ้าของร้าน — ย้ายช่องทุน (v98) จากหลังยอดรวมเก็บเงินมาไว้แถวนี้ + ช่องต้นทุนพื้นแดงอ่อน (.fc-cost) สื่อว่าเป็นเงินออกของร้าน ไม่ถูกเอาไปคำนวณยอดเก็บเงิน (เงินยัง = 1/4 แถวตาม v78 เพราะ 2fr:1fr:1fr) -->
         <!-- v138: ลบป้าย "ค่าอะไหล่ (รวมในยอดเก็บเงิน) · ต้นทุน (ร้านซื้อมา)" ตามคำสั่งเจ้าของร้าน "ลบคำนี้ออก" — 3 ช่องด้านล่างมี placeholder บอกตัวเองครบ (อะไหล่อะไร/จำนวนเงิน/ต้นทุน) -->
         <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;align-items:end;">
-          <input type="text" class="form-control" id="job-parts-name" placeholder="อะไหล่อะไร เช่น คอมเพรสเซอร์">
+          <input type="text" class="form-control" id="job-parts-name" placeholder="อะไหล่อะไร">
           <input type="number" class="form-control" id="job-parts" placeholder="จำนวนเงิน" min="0" inputmode="decimal" oninput="updateJobTotalPreview()">
           <input type="number" class="form-control fc-cost" id="job-parts-cost" placeholder="ต้นทุน" min="0" inputmode="decimal" oninput="updateJobTotalPreview()">
         </div>
@@ -3924,7 +3924,7 @@ var _exitShownAt = 0;       // เวลาที่เปิดหน้าต�
 var _lastBackHandledAt = 0; // เวลาที่จัดการ "กดย้อนกลับ" ล่าสุด — กัน popstate+hashchange จับซ้ำ
 var _expectNoHash = false;  // ผู้ใช้เพิ่งยืนยันปิดแอป — ตำแหน่งประวัติที่ไม่มีรั้งโดยตั้งใจ
 var _exiting = false;       // v73: กำลังถอยออกจากแอปหลังยืนยันปิด — งดเฝ้ายาม/งดถามใหม่จนกว่าจะหลุดนอกแอป
-var APP_VERSION = 'v139';
+var APP_VERSION = 'v140';
 var _GUARD = '#g';
 var _hashAtBoot = location.hash; // hash ก่อนติดตั้งรั้ง (แยกกรณีโหลดซ้ำจากกรณีโหลดใหม่)
 var _guardOk = false;            // รั้งพร้อมชั้นฐานเรียบร้อยหรือยัง
