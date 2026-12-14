@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="FixPro — ระบบจัดการงานช่าง: จัดการลูกค้า งานซ่อม แจ้งเตือนบำรุงรักษา รายงานรายได้ และใบเสร็จ ใช้งานได้ทั้งออนไลน์และออฟไลน์">
-<link rel="manifest" href="manifest.webmanifest?v=137">
+<link rel="manifest" href="manifest.webmanifest?v=138">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>FixPro</title>
@@ -1844,24 +1844,16 @@ body::after {
         <input type="hidden" id="job-type" value="ac">
       </div>
       <div class="form-group"> <!-- v130: ย้ายยี่ห้อ+รุ่นขึ้นล่างประเภทงานตามคำสั่งเจ้าของร้าน (เดิมอยู่เกือบท้ายฟอร์มต้องเลื่อนหา) — v83: ค่ารวมเก็บใน deviceInfo ต่อ (ค้นหา/CSV/ใบเสร็จ/LINE/การ์ดมือถือ ใช้เดิม) -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <div>
-            <label class="form-label">🏷️ ยี่ห้อ</label>
-            <input type="text" class="form-control" id="job-brand" placeholder="เช่น Panasonic">
-          </div>
-          <div>
-            <label class="form-label">⚙️ รุ่น</label>
-            <input type="text" class="form-control" id="job-model" placeholder="เช่น DH-6NS1">
-          </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"> <!-- v138: ลบแถวป้าย ยี่ห้อ/รุ่น ย้ายคำเข้า placeholder ตามคำสั่งเจ้าของร้าน (ฟอร์มสั้นลงไม่ต้องเลื่อนมาก) · id คงเดิม -->
+          <input type="text" class="form-control" id="job-brand" placeholder="ยี่ห้อ เช่น Panasonic">
+          <input type="text" class="form-control" id="job-model" placeholder="รุ่น เช่น DH-6NS1">
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">🔧 อาการเสีย</label>
-        <input type="text" class="form-control" id="job-symptom" placeholder="อาการที่ลูกค้าแจ้ง เช่น แอร์ไม่เย็น"> <!-- v130: ย้ายขึ้นมาต่อเครื่อง (เล่าเรื่องงานต่อเนื่อง งานอะไร→เครื่องไหน→เสียยังไง) -->
+        <input type="text" class="form-control" id="job-symptom" placeholder="อาการเสียที่ลูกค้าแจ้ง เช่น แอร์ไม่เย็น"> <!-- v138: ลบแถวป้ายย้ายคำเข้า placeholder ตามคำสั่งเจ้าของร้าน · v130: ย้ายขึ้นมาต่อเครื่อง (เล่าเรื่องงานต่อเนื่อง งานอะไร→เครื่องไหน→เสียยังไง) -->
       </div>
       <div class="form-group"> <!-- v131: ย้ายรายละเอียดมาต่ออาการเสียตามคำสั่งเจ้าของร้าน (เดิมอยู่ท้ายฟอร์มหลังนัดหมาย — เล่าเรื่องต่อเนื่อง เสียยังไง→ซ่อมยังไง ก่อนถึงช่วงเงิน) -->
-        <label class="form-label">📝 รายละเอียด</label>
-        <textarea class="form-control" id="job-desc" placeholder="วิธีซ่อม อะไหล่..." oninput="autosizeJobDesc()"></textarea> <!-- v63: ขยายสูงตามข้อความอัตโนมัติ -->
+        <textarea class="form-control" id="job-desc" placeholder="รายละเอียด วิธีซ่อม อะไหล่..." oninput="autosizeJobDesc()"></textarea> <!-- v138: ลบแถวป้ายย้ายคำเข้า placeholder ตามคำสั่งเจ้าของร้าน · v63: ขยายสูงตามข้อความอัตโนมัติ -->
       </div>
       <div class="form-group"> <!-- v132: 💰 ค่าซ่อม + 🚗 ค่าบริการถึงบ้าน + 🎁 ส่วนลด แถวเดียวกันแบ่งเท่ากัน 3 ช่อง (ย้าย 2 ช่องจากหลังแถวอะไหล่ — เงิน 3 ช่องเก็บรวมกันก่อนถึงยอดรวม) — label แยกแถวตัวเอง (grid คู่) ให้ช่องกรอกตรงแนวเดียวกันแม้ label ตัวหนังสือยาวไม่เท่ากัน · id คงเดิมทุกช่อง updateJobTotalPreview/saveJob/openEditJob/resetJobModal ไม่ต้องแก้ (v130: ค่าซ่อมช่องเดียวแทนลิสต์รายการซ่อม v53 · v127: คำ ค่าเดินทาง → ค่าบริการถึงบ้าน) -->
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
@@ -1876,7 +1868,7 @@ body::after {
         </div>
       </div>
       <div class="form-group"> <!-- v100: แถวเดียว 3 ช่อง อะไหล่/จำนวนเงิน/ต้นทุน ตามคำขอเจ้าของร้าน — ย้ายช่องทุน (v98) จากหลังยอดรวมเก็บเงินมาไว้แถวนี้ + ช่องต้นทุนพื้นแดงอ่อน (.fc-cost) สื่อว่าเป็นเงินออกของร้าน ไม่ถูกเอาไปคำนวณยอดเก็บเงิน (เงินยัง = 1/4 แถวตาม v78 เพราะ 2fr:1fr:1fr) -->
-        <label class="form-label">📦 ค่าอะไหล่ (รวมในยอดเก็บเงิน) · <span style="color:var(--danger);">🏷️ ต้นทุน (ร้านซื้อมา)</span></label>
+        <!-- v138: ลบป้าย "ค่าอะไหล่ (รวมในยอดเก็บเงิน) · ต้นทุน (ร้านซื้อมา)" ตามคำสั่งเจ้าของร้าน "ลบคำนี้ออก" — 3 ช่องด้านล่างมี placeholder บอกตัวเองครบ (อะไหล่อะไร/จำนวนเงิน/ต้นทุน) -->
         <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;align-items:end;">
           <input type="text" class="form-control" id="job-parts-name" placeholder="อะไหล่อะไร เช่น คอมเพรสเซอร์">
           <input type="number" class="form-control" id="job-parts" placeholder="จำนวนเงิน" min="0" inputmode="decimal" oninput="updateJobTotalPreview()">
@@ -1894,11 +1886,11 @@ body::after {
       <div id="job-extra">
       <div class="form-group">
         <label class="form-label">สถานะ</label>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <label class="badge badge-green" style="cursor:pointer;padding:6px 12px;"><input type="radio" name="job-status-r" value="done" checked onchange="document.getElementById('job-status').value=this.value"> ✅ เสร็จ</label>
-          <label class="badge badge-amber" style="cursor:pointer;padding:6px 12px;"><input type="radio" name="job-status-r" value="pending" onchange="document.getElementById('job-status').value=this.value"> ⏳ รอ</label>
-          <label class="badge badge-purple" style="cursor:pointer;padding:6px 12px;"><input type="radio" name="job-status-r" value="followup" onchange="document.getElementById('job-status').value=this.value"> 🔄 ติดตาม</label>
-          <label class="badge badge-red" style="cursor:pointer;padding:6px 12px;"><input type="radio" name="job-status-r" value="unpaid" onchange="document.getElementById('job-status').value=this.value"> 💵 รอเก็บเงิน</label>
+        <div style="display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;"> <!-- v138: บีบ 4 ปุ่มสถานะแถวเดียวตามคำสั่งเจ้าของร้าน (เดิม wrap รอเก็บเงินตกแถว 2) — ลดช่องหายใจ/padding/ฟอนต์ · จอแคบมากเลื่อนในแถวได้ ไม่ตกบรรทัด -->
+          <label class="badge badge-green" style="cursor:pointer;padding:5px 8px;font-size:10.5px;flex-shrink:0;"><input type="radio" name="job-status-r" value="done" checked onchange="document.getElementById('job-status').value=this.value"> ✅ เสร็จ</label>
+          <label class="badge badge-amber" style="cursor:pointer;padding:5px 8px;font-size:10.5px;flex-shrink:0;"><input type="radio" name="job-status-r" value="pending" onchange="document.getElementById('job-status').value=this.value"> ⏳ รอ</label>
+          <label class="badge badge-purple" style="cursor:pointer;padding:5px 8px;font-size:10.5px;flex-shrink:0;"><input type="radio" name="job-status-r" value="followup" onchange="document.getElementById('job-status').value=this.value"> 🔄 ติดตาม</label>
+          <label class="badge badge-red" style="cursor:pointer;padding:5px 8px;font-size:10.5px;flex-shrink:0;"><input type="radio" name="job-status-r" value="unpaid" onchange="document.getElementById('job-status').value=this.value"> 💵 รอเก็บเงิน</label>
         </div>
         <input type="hidden" id="job-status" value="done">
       </div>
@@ -3935,7 +3927,7 @@ var _exitShownAt = 0;       // เวลาที่เปิดหน้าต�
 var _lastBackHandledAt = 0; // เวลาที่จัดการ "กดย้อนกลับ" ล่าสุด — กัน popstate+hashchange จับซ้ำ
 var _expectNoHash = false;  // ผู้ใช้เพิ่งยืนยันปิดแอป — ตำแหน่งประวัติที่ไม่มีรั้งโดยตั้งใจ
 var _exiting = false;       // v73: กำลังถอยออกจากแอปหลังยืนยันปิด — งดเฝ้ายาม/งดถามใหม่จนกว่าจะหลุดนอกแอป
-var APP_VERSION = 'v137';
+var APP_VERSION = 'v138';
 var _GUARD = '#g';
 var _hashAtBoot = location.hash; // hash ก่อนติดตั้งรั้ง (แยกกรณีโหลดซ้ำจากกรณีโหลดใหม่)
 var _guardOk = false;            // รั้งพร้อมชั้นฐานเรียบร้อยหรือยัง
