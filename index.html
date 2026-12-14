@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="FixPro — ระบบจัดการงานช่าง: จัดการลูกค้า งานซ่อม แจ้งเตือนบำรุงรักษา รายงานรายได้ และใบเสร็จ ใช้งานได้ทั้งออนไลน์และออฟไลน์">
-<link rel="manifest" href="manifest.webmanifest?v=136">
+<link rel="manifest" href="manifest.webmanifest?v=137">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>FixPro</title>
@@ -3935,7 +3935,7 @@ var _exitShownAt = 0;       // เวลาที่เปิดหน้าต�
 var _lastBackHandledAt = 0; // เวลาที่จัดการ "กดย้อนกลับ" ล่าสุด — กัน popstate+hashchange จับซ้ำ
 var _expectNoHash = false;  // ผู้ใช้เพิ่งยืนยันปิดแอป — ตำแหน่งประวัติที่ไม่มีรั้งโดยตั้งใจ
 var _exiting = false;       // v73: กำลังถอยออกจากแอปหลังยืนยันปิด — งดเฝ้ายาม/งดถามใหม่จนกว่าจะหลุดนอกแอป
-var APP_VERSION = 'v136';
+var APP_VERSION = 'v137';
 var _GUARD = '#g';
 var _hashAtBoot = location.hash; // hash ก่อนติดตั้งรั้ง (แยกกรณีโหลดซ้ำจากกรณีโหลดใหม่)
 var _guardOk = false;            // รั้งพร้อมชั้นฐานเรียบร้อยหรือยัง
@@ -4584,14 +4584,14 @@ function receiptImageCanvas(job) {
     var lines = [], cur = '';
     s.split(/\r?\n/).forEach(function(par) {
       var ws = par.split(/\s+/).filter(function(w){ return w !== ''; });
-      if (!ws.length) { lines.push(''); return; }
+      if (!ws.length) { lines.push(''); return; } // v137: บรรทัดว่าง = เว้นบรรทัดจริงตามที่พิมพ์ (เหมือน white-space:pre-line ในแอป)
       ws.forEach(function(wd) {
         var t = cur ? cur + ' ' + wd : wd;
         if (ctx.measureText(t).width <= maxW || !cur) cur = t;
         else { lines.push(cur); cur = wd; }
       });
+      if (cur) { lines.push(cur); cur = ''; } // v137: ปิดท้ายย่อหน้า = flush บรรทัดค้าง ไม่ห้อยไปย่อหน้าถัดไป — แก้บั๊กบรรทัดที่พิมพ์ (\n) หายในภาพ PNG เครื่องหมาย - ไปกลางประโยค ตอนนี้ทุกบรรทัดตรงกับที่แสดงในแอปตามคำติเจ้าของร้าน
     });
-    if (cur) lines.push(cur);
     return lines;
   }
   var ops = []; var y = 0;
