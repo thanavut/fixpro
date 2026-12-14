@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="FixPro — ระบบจัดการงานช่าง: จัดการลูกค้า งานซ่อม แจ้งเตือนบำรุงรักษา รายงานรายได้ และใบเสร็จ ใช้งานได้ทั้งออนไลน์และออฟไลน์">
-<link rel="manifest" href="manifest.webmanifest?v=140">
+<link rel="manifest" href="manifest.webmanifest?v=141">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>FixPro</title>
@@ -1778,28 +1778,23 @@ body::after {
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label class="form-label">ชื่อ-นามสกุล <span class="req">*</span></label>
-        <input type="text" class="form-control" id="cust-name" placeholder="ชื่อ-นามสกุล">
+        <input type="text" class="form-control" id="cust-name" placeholder="ชื่อ-นามสกุล"> <!-- v141: ลบแถวป้าย (เดิม "ชื่อ-นามสกุล *") ย้ายคำเข้า placeholder ตามคำสั่งเจ้าของร้าน — กรอกว่าง saveCustomer ยังเตือน "กรุณากรอกชื่อลูกค้า" เหมือนเดิม -->
       </div>
       <div class="form-group">
-        <label class="form-label">เบอร์โทร (ไม่บังคับ)</label> <!-- v128: เบอร์โทรลูกค้าไม่บังคับกรอก ตามภาพจริงของเจ้าของร้าน -->
-        <input type="tel" class="form-control" id="cust-phone" placeholder="08x-xxx-xxxx" maxlength="10">
+        <input type="tel" class="form-control" id="cust-phone" placeholder="เบอร์โทร" maxlength="10"> <!-- v141: ลบแถวป้าย (เดิม "เบอร์โทร (ไม่บังคับ)") ย้ายคำเข้า placeholder + คำกระชับ (เดิม 08x-xxx-xxxx) · v128: เบอร์โทรลูกค้าไม่บังคับกรอก -->
       </div>
       <!-- v85: ลบตัวหนังสือ toggle "แผนที่ปักหมุด / LINE / หมายเหตุ (ไม่บังคับ)" ออก แสดงทุกช่องทันที · v86: เจ้าของร้านขอ "นอกนั้นเอากลับมาทั้งหมด" —
            คืนช่อง ลิงก์ Google Maps/พิกัดบ้าน + ปุ่ม GPS แสดงปกติ (ทุกช่องมองเห็นตั้งแต่เปิดฟอร์ม ไม่มีหัวข้อกดกาง) -->
       <div class="form-group">
-        <label class="form-label"><i class="fas fa-map-location-dot" style="color:var(--primary);"></i> ลิงก์ Google Maps / พิกัดบ้าน</label>
-        <input type="text" class="form-control" id="cust-mapurl" placeholder="วางลิงก์ที่แชร์จาก Google Maps">
+        <input type="text" class="form-control" id="cust-mapurl" placeholder="ลิงก์ Google Maps"> <!-- v141: ลบแถวป้าย (เดิม "ลิงก์ Google Maps / พิกัดบ้าน") ย้ายคำเข้า placeholder + คำกระชับ (เดิม วางลิงก์ที่แชร์จาก Google Maps) — ปุ่ม GPS คงเดิม -->
         <button type="button" class="btn btn-info btn-sm" style="width:100%;margin-top:6px;" onclick="useCurrentLocation(this)"><i class="fas fa-location-crosshairs"></i> ใช้พิกัดปัจจุบัน (GPS)</button>
       </div>
       <div id="cust-extra">
       <div class="form-group">
-        <label class="form-label">Line ID</label>
-        <input type="text" class="form-control" id="cust-line" placeholder="@line_id">
+        <input type="text" class="form-control" id="cust-line" placeholder="Line ID"> <!-- v141: ลบแถวป้าย ย้ายคำเข้า placeholder (เดิม @line_id) -->
       </div>
       <div class="form-group">
-        <label class="form-label">หมายเหตุ</label>
-        <textarea class="form-control" id="cust-note" placeholder="ข้อมูลพิเศษ..."></textarea>
+        <textarea class="form-control" id="cust-note" placeholder="หมายเหตุ"></textarea> <!-- v141: ลบแถวป้าย ย้ายคำเข้า placeholder + คำกระชับ (เดิม ข้อมูลพิเศษ...) -->
       </div>
       </div>
       <input type="hidden" id="cust-edit-phone">
@@ -1841,16 +1836,16 @@ body::after {
         <input type="hidden" id="job-type" value="ac">
       </div>
       <div class="form-group"> <!-- v130: ย้ายยี่ห้อ+รุ่นขึ้นล่างประเภทงานตามคำสั่งเจ้าของร้าน (เดิมอยู่เกือบท้ายฟอร์มต้องเลื่อนหา) — v83: ค่ารวมเก็บใน deviceInfo ต่อ (ค้นหา/CSV/ใบเสร็จ/LINE/การ์ดมือถือ ใช้เดิม) -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"> <!-- v138: ลบแถวป้าย ยี่ห้อ/รุ่น ย้ายคำเข้า placeholder ตามคำสั่งเจ้าของร้าน (ฟอร์มสั้นลงไม่ต้องเลื่อนมาก) · v140: ตัด "เช่น ..." ออกจาก placeholder ทุกช่องทั้งแอป (ยี่ห้อ/รุ่น/อาการเสีย/อะไหล่/ลิงก์แผนที่) ตามคำสั่งเจ้าของร้าน "ในช่องแนะนำกรอก ไม่ต้องมี เช่น..." · id คงเดิม -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"> <!-- v138: ลบแถวป้าย ยี่ห้อ/รุ่น ย้ายคำเข้า placeholder ตามคำสั่งเจ้าของร้าน (ฟอร์มสั้นลงไม่ต้องเลื่อนมาก) · v140: ตัด "เช่น ..." ออกจาก placeholder ทุกช่องทั้งแอป (ยี่ห้อ/รุ่น/อาการเสีย/อะไหล่/ลิงก์แผนที่) ตามคำสั่งเจ้าของร้าน "ในช่องแนะนำกรอก ไม่ต้องมี เช่น..." · v141: คำกระชับ อาการเสียที่ลูกค้าแจ้ง→อาการเสีย · รายละเอียด วิธีซ่อม อะไหล่...→รายละเอียด · อะไหล่อะไร→อะไหล่ · id คงเดิม -->
           <input type="text" class="form-control" id="job-brand" placeholder="ยี่ห้อ">
           <input type="text" class="form-control" id="job-model" placeholder="รุ่น">
         </div>
       </div>
       <div class="form-group">
-        <input type="text" class="form-control" id="job-symptom" placeholder="อาการเสียที่ลูกค้าแจ้ง"> <!-- v138: ลบแถวป้ายย้ายคำเข้า placeholder ตามคำสั่งเจ้าของร้าน · v130: ย้ายขึ้นมาต่อเครื่อง (เล่าเรื่องงานต่อเนื่อง งานอะไร→เครื่องไหน→เสียยังไง) -->
+        <input type="text" class="form-control" id="job-symptom" placeholder="อาการเสีย"> <!-- v138: ลบแถวป้ายย้ายคำเข้า placeholder ตามคำสั่งเจ้าของร้าน · v130: ย้ายขึ้นมาต่อเครื่อง (เล่าเรื่องงานต่อเนื่อง งานอะไร→เครื่องไหน→เสียยังไง) -->
       </div>
       <div class="form-group"> <!-- v131: ย้ายรายละเอียดมาต่ออาการเสียตามคำสั่งเจ้าของร้าน (เดิมอยู่ท้ายฟอร์มหลังนัดหมาย — เล่าเรื่องต่อเนื่อง เสียยังไง→ซ่อมยังไง ก่อนถึงช่วงเงิน) -->
-        <textarea class="form-control" id="job-desc" placeholder="รายละเอียด วิธีซ่อม อะไหล่..." oninput="autosizeJobDesc()"></textarea> <!-- v138: ลบแถวป้ายย้ายคำเข้า placeholder ตามคำสั่งเจ้าของร้าน · v63: ขยายสูงตามข้อความอัตโนมัติ -->
+        <textarea class="form-control" id="job-desc" placeholder="รายละเอียด" oninput="autosizeJobDesc()"></textarea> <!-- v138: ลบแถวป้ายย้ายคำเข้า placeholder ตามคำสั่งเจ้าของร้าน · v63: ขยายสูงตามข้อความอัตโนมัติ -->
       </div>
       <div class="form-group"> <!-- v132: 💰 ค่าซ่อม + 🚗 ค่าบริการถึงบ้าน + 🎁 ส่วนลด แถวเดียวกันแบ่งเท่ากัน 3 ช่อง (ย้าย 2 ช่องจากหลังแถวอะไหล่ — เงิน 3 ช่องเก็บรวมกันก่อนถึงยอดรวม) — label แยกแถวตัวเอง (grid คู่) ให้ช่องกรอกตรงแนวเดียวกันแม้ label ตัวหนังสือยาวไม่เท่ากัน · id คงเดิมทุกช่อง updateJobTotalPreview/saveJob/openEditJob/resetJobModal ไม่ต้องแก้ (v130: ค่าซ่อมช่องเดียวแทนลิสต์รายการซ่อม v53 · v127: คำ ค่าเดินทาง → ค่าบริการถึงบ้าน) -->
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
@@ -1867,7 +1862,7 @@ body::after {
       <div class="form-group"> <!-- v100: แถวเดียว 3 ช่อง อะไหล่/จำนวนเงิน/ต้นทุน ตามคำขอเจ้าของร้าน — ย้ายช่องทุน (v98) จากหลังยอดรวมเก็บเงินมาไว้แถวนี้ + ช่องต้นทุนพื้นแดงอ่อน (.fc-cost) สื่อว่าเป็นเงินออกของร้าน ไม่ถูกเอาไปคำนวณยอดเก็บเงิน (เงินยัง = 1/4 แถวตาม v78 เพราะ 2fr:1fr:1fr) -->
         <!-- v138: ลบป้าย "ค่าอะไหล่ (รวมในยอดเก็บเงิน) · ต้นทุน (ร้านซื้อมา)" ตามคำสั่งเจ้าของร้าน "ลบคำนี้ออก" — 3 ช่องด้านล่างมี placeholder บอกตัวเองครบ (อะไหล่อะไร/จำนวนเงิน/ต้นทุน) -->
         <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;align-items:end;">
-          <input type="text" class="form-control" id="job-parts-name" placeholder="อะไหล่อะไร">
+          <input type="text" class="form-control" id="job-parts-name" placeholder="อะไหล่">
           <input type="number" class="form-control" id="job-parts" placeholder="จำนวนเงิน" min="0" inputmode="decimal" oninput="updateJobTotalPreview()">
           <input type="number" class="form-control fc-cost" id="job-parts-cost" placeholder="ต้นทุน" min="0" inputmode="decimal" oninput="updateJobTotalPreview()">
         </div>
@@ -3924,7 +3919,7 @@ var _exitShownAt = 0;       // เวลาที่เปิดหน้าต�
 var _lastBackHandledAt = 0; // เวลาที่จัดการ "กดย้อนกลับ" ล่าสุด — กัน popstate+hashchange จับซ้ำ
 var _expectNoHash = false;  // ผู้ใช้เพิ่งยืนยันปิดแอป — ตำแหน่งประวัติที่ไม่มีรั้งโดยตั้งใจ
 var _exiting = false;       // v73: กำลังถอยออกจากแอปหลังยืนยันปิด — งดเฝ้ายาม/งดถามใหม่จนกว่าจะหลุดนอกแอป
-var APP_VERSION = 'v140';
+var APP_VERSION = 'v141';
 var _GUARD = '#g';
 var _hashAtBoot = location.hash; // hash ก่อนติดตั้งรั้ง (แยกกรณีโหลดซ้ำจากกรณีโหลดใหม่)
 var _guardOk = false;            // รั้งพร้อมชั้นฐานเรียบร้อยหรือยัง
@@ -4043,7 +4038,7 @@ function openAddCustomer() {
   document.getElementById('modal-customer-title').textContent = 'เพิ่มลูกค้าใหม่';
   ['cust-name','cust-phone','cust-mapurl','cust-line','cust-note','cust-edit-phone'].forEach(id => { var el = document.getElementById(id); if(el) el.value = ''; });
   document.getElementById('cust-phone').removeAttribute('readonly');
-  document.getElementById('cust-phone').setAttribute('placeholder', '08x-xxx-xxxx'); // v129: คืน placeholder เดิม (แก้ไขลูกค้าไม่มีเบอร์อาจเปลี่ยนไว้)
+  document.getElementById('cust-phone').setAttribute('placeholder', 'เบอร์โทร'); // v141: คำกระชับ (เดิม 08x-xxx-xxxx) · v129: คืน placeholder เดิม (แก้ไขลูกค้าไม่มีเบอร์อาจเปลี่ยนไว้)
   toggleCustExtra(false);
   openModal('modal-customer');
 }
@@ -4054,7 +4049,7 @@ function openEditCustomer(phone) {
   document.getElementById('cust-name').value = c.name || '';
   var noPh = isNoPhoneKey(c.phone); // v129: ลูกค้าไม่มีเบอร์ = ปลดล็อกช่องเบอร์ให้เพิ่มทีหลังได้ (บันทึกแล้วระบบย้ายตัวตน + เลื่อนงานทุกงานให้เอง)
   document.getElementById('cust-phone').value = noPh ? '' : (c.phone || ''); // v128: ลูกค้าไม่มีเบอร์ = ช่องว่าง (ตัวตนยังเป็น key สังเคราะห์ตาม cust-edit-phone)
-  if (noPh) { document.getElementById('cust-phone').removeAttribute('readonly'); document.getElementById('cust-phone').setAttribute('placeholder', 'ใส่เบอร์เพื่อผูกกับลูกค้ารายนี้ (เพิ่มเบอร์ทีหลังได้)'); }
+  if (noPh) { document.getElementById('cust-phone').removeAttribute('readonly'); document.getElementById('cust-phone').setAttribute('placeholder', 'เบอร์โทร (ใส่ทีหลังได้)'); }
   else document.getElementById('cust-phone').setAttribute('readonly', true);
   document.getElementById('cust-mapurl').value = custMapPin(c);
   document.getElementById('cust-line').value = c.line || '';
