@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="FixPro — ระบบจัดการงานช่าง: จัดการลูกค้า งานซ่อม แจ้งเตือนบำรุงรักษา รายงานรายได้ และใบเสร็จ ใช้งานได้ทั้งออนไลน์และออฟไลน์">
-<link rel="manifest" href="manifest.webmanifest?v=138">
+<link rel="manifest" href="manifest.webmanifest?v=139">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>FixPro</title>
@@ -482,10 +482,7 @@ select.form-select { padding: 6px 12px; border: 1.5px solid var(--border); borde
 .modal-close:active { background: var(--bg); }
 .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; min-height: 0; -webkit-overflow-scrolling: touch; }
 .modal-footer { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; background: var(--surface2); flex-shrink: 0; flex-wrap: wrap; }
-/* v56: กันแป้นพิมพ์บังปุ่ม ยกเลิก/บันทึก — ยกชีทโมดัลขึ้นเหนือคีย์บอร์ดเสมอ (มือถือ; --kb-h = 0 ตอนไม่มีคีย์บอร์ด จึงไม่มีผลอื่น) */
-@media (max-width: 1023px) {
-  .modal-overlay.open .modal { margin-bottom: var(--kb-h, 0px); transition: margin-bottom 0.18s ease; }
-}
+/* v139: แก้แผงสีเทาบังจอเวลาพิมพ์ (คำสั่งเจ้าของร้าน "เวลาพิมพ์ตรงสีเทาที่วงไว้มันบังหมดเลย จัดการลบออก") — กลไกเดิม v56 ยกชีทด้วย margin-bottom:var(--kb-h) บน layout viewport เต็มจอ แต่ Chrome Android เปิดคีย์บอร์ดแล้วย่อเฉพาะ "ช่องมองจริง" + เลื่อน (pan) ลงล่าง พื้นหลังโปร่ง (rgba .5 + blur) ส่วนใต้ชีทถึงขอบคีย์บอร์ดจึงโผล่เป็นแผงสีเทาใหญ่ — ตัดกฎนี้ออก ใช้ fitOpenOverlays ใน setAppVH ยึด overlay ให้เท่าช่องมองจริงแทน (top=vv.offsetTop, height=vv.height) ชีทยึดขอบล่าง overlay จึงชิดคีย์บอร์ดพอดี ไม่มีพื้นที่เทา และปุ่มยกเลิก/บันทึกยังไม่โดนบัง (จุดหมายเดิม v56 คงอยู่) */
 
 /* ===== TOAST ===== */
 #toast-container {
@@ -3927,7 +3924,7 @@ var _exitShownAt = 0;       // เวลาที่เปิดหน้าต�
 var _lastBackHandledAt = 0; // เวลาที่จัดการ "กดย้อนกลับ" ล่าสุด — กัน popstate+hashchange จับซ้ำ
 var _expectNoHash = false;  // ผู้ใช้เพิ่งยืนยันปิดแอป — ตำแหน่งประวัติที่ไม่มีรั้งโดยตั้งใจ
 var _exiting = false;       // v73: กำลังถอยออกจากแอปหลังยืนยันปิด — งดเฝ้ายาม/งดถามใหม่จนกว่าจะหลุดนอกแอป
-var APP_VERSION = 'v138';
+var APP_VERSION = 'v139';
 var _GUARD = '#g';
 var _hashAtBoot = location.hash; // hash ก่อนติดตั้งรั้ง (แยกกรณีโหลดซ้ำจากกรณีโหลดใหม่)
 var _guardOk = false;            // รั้งพร้อมชั้นฐานเรียบร้อยหรือยัง
@@ -5636,10 +5633,18 @@ document.addEventListener('DOMContentLoaded', function() {
           var ae = document.activeElement;
           if (kb > 60 && ae && ae.closest && ae.closest('.modal-body')) ae.scrollIntoView({ block: 'nearest' });
         } catch (eKb) {}
+        // v139: fitOpenOverlays — ยึดโมดัลที่เปิดค้างให้เท่า "ช่องมองจริง" (top=offsetTop, height=height) ชีทยึดขอบล่างของ overlay จึงชิดคีย์บอร์ดพอดี แผงสีเทา (พื้นหลังโปร่งใต้ชีทถึงคีย์บอร์ด) ที่เคยบังจอตอนพิมพ์หายไป ปุ่มยกเลิก/บันทึกยังอยู่เหนือคีย์บอร์ดเสมอ (จุดหมายเดิม v56) — overlay ที่ปิดอยู่ display:none ไม่มีผล ค่าจะถูกอัปเดตทุกครั้งที่ viewport เปลี่ยน
+        try {
+          document.querySelectorAll('.modal-overlay.open').forEach(function(ov) {
+            ov.style.top = Math.round(vv.offsetTop) + 'px';
+            ov.style.height = Math.round(vv.height) + 'px';
+          });
+        } catch (eFit) {}
       };
       window.__updateViewportVars = setAppVH; // v56: ให้เรียกทดสอบ/เรียกซ้ำจากที่อื่นได้
       setAppVH();
       vv.addEventListener('resize', setAppVH);
+      vv.addEventListener('scroll', setAppVH); // v139: ตามการ pan ช่องมองของ Chrome ขณะพิมพ์ ให้ overlay เกาะช่องมองจริงตลอด
     }
     var theme = localStorage.getItem('fixpro_theme') || 'light';
     document.documentElement.setAttribute('data-theme', theme);
