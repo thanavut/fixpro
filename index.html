@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="FixPro — ระบบจัดการงานช่าง: จัดการลูกค้า งานซ่อม แจ้งเตือนบำรุงรักษา รายงานรายได้ และใบเสร็จ ใช้งานได้ทั้งออนไลน์และออฟไลน์">
-<link rel="manifest" href="manifest.webmanifest?v=141">
+<link rel="manifest" href="manifest.webmanifest?v=142">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>FixPro</title>
@@ -1584,16 +1584,13 @@ body::after {
           </div>
           <div class="card-body" style="padding-top:4px;">
             <div class="form-group">
-              <label class="form-label">ชื่อร้าน / ชื่อช่าง</label>
-              <input type="text" class="form-control" id="cfg-shop-name" placeholder="ช่างวุฒิ แอร์เซอร์วิส">
+              <input type="text" class="form-control" id="cfg-shop-name" placeholder="ชื่อร้าน"> <!-- v142: ลบป้าย "ชื่อร้าน / ชื่อช่าง" ย้ายคำเข้า placeholder (ตัวอย่างเดิม ช่างวุฒิ แอร์เซอร์วิส ออกตามสไตล์ไม่ใส่ตัวอย่าง) -->
             </div>
             <div class="form-group">
-              <label class="form-label">เบอร์โทรติดต่อ</label>
-              <input type="tel" class="form-control" id="cfg-tech-phone" placeholder="08x-xxx-xxxx">
+              <input type="tel" class="form-control" id="cfg-tech-phone" placeholder="เบอร์โทร"> <!-- v142: ลบป้าย "เบอร์โทรติดต่อ" ย้ายคำเข้า placeholder (เดิม 08x-xxx-xxxx) -->
             </div>
             <div class="form-group">
-              <label class="form-label">ข้อความท้ายใบเสร็จ</label>
-              <input type="text" class="form-control" id="cfg-receipt-footer" placeholder="รับประกันงาน 30 วัน">
+              <input type="text" class="form-control" id="cfg-receipt-footer" placeholder="ข้อความท้ายใบเสร็จ"> <!-- v142: ลบป้าย ย้ายคำเข้า placeholder (ตัวอย่างเดิม รับประกันงาน 30 วัน ออกตามสไตล์ไม่ใส่ตัวอย่าง) -->
             </div>
             <div class="form-group">
               <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
@@ -1815,8 +1812,7 @@ body::after {
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label class="form-label">ลูกค้า <span class="req">*</span></label>
-        <input type="text" class="form-control" id="job-customer-name" placeholder="ชื่อลูกค้า" readonly> <!-- v132: ตัดพื้นเทา (var(--bg)) ตามคำสั่งเจ้าของร้าน "ช่องชื่อลูกค้าไม่เอาพื้นเทา" — พื้นขาวเท่าช่องอื่น (.form-control ขาว) คง readonly เดิม (ชื่อมาจากปุ่มเลือกลูกค้า) -->
+        <input type="text" class="form-control" id="job-customer-name" placeholder="ลูกค้า" readonly> <!-- v142: ลบแถวป้าย "ลูกค้า *" ย้ายคำเข้า placeholder ตามสไตล์สะอาดที่เจ้าของร้านชอบ (เลือกลูกค้าจากปุ่มแล้วชื่อขึ้นในช่องนี้เหมือนเดิม) · v132: ตัดพื้นเทา (var(--bg)) ตามคำสั่งเจ้าของร้าน "ช่องชื่อลูกค้าไม่เอาพื้นเทา" — พื้นขาวเท่าช่องอื่น (.form-control ขาว) คง readonly เดิม (ชื่อมาจากปุ่มเลือกลูกค้า) -->
       </div>
       <div class="form-group"> <!-- v132: ย้าย 🔔 นัดหมายถัดไป มาแถวเดียวกับ 📅 วันที่ ขนาดเท่ากันคนละครึ่งตามคำสั่งเจ้าของร้าน — id job-remind-row คงเดิม (onJobTypeChange ยังโชว์/ซ่อนตามประเภทงาน + เติมวันบริการ+1 ปี เหมือนเดิม — งานไม่ใช่ remind type ช่องวันที่ยังอยู่ครึ่งซ้าย) · ตัด max-width:190px ของ v131 เพราะครึ่งแถวสั้นพอดี ปฏิทินกดเลือกวันเองได้ครบทั้งสองช่อง -->
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;">
@@ -1847,16 +1843,11 @@ body::after {
       <div class="form-group"> <!-- v131: ย้ายรายละเอียดมาต่ออาการเสียตามคำสั่งเจ้าของร้าน (เดิมอยู่ท้ายฟอร์มหลังนัดหมาย — เล่าเรื่องต่อเนื่อง เสียยังไง→ซ่อมยังไง ก่อนถึงช่วงเงิน) -->
         <textarea class="form-control" id="job-desc" placeholder="รายละเอียด" oninput="autosizeJobDesc()"></textarea> <!-- v138: ลบแถวป้ายย้ายคำเข้า placeholder ตามคำสั่งเจ้าของร้าน · v63: ขยายสูงตามข้อความอัตโนมัติ -->
       </div>
-      <div class="form-group"> <!-- v132: 💰 ค่าซ่อม + 🚗 ค่าบริการถึงบ้าน + 🎁 ส่วนลด แถวเดียวกันแบ่งเท่ากัน 3 ช่อง (ย้าย 2 ช่องจากหลังแถวอะไหล่ — เงิน 3 ช่องเก็บรวมกันก่อนถึงยอดรวม) — label แยกแถวตัวเอง (grid คู่) ให้ช่องกรอกตรงแนวเดียวกันแม้ label ตัวหนังสือยาวไม่เท่ากัน · id คงเดิมทุกช่อง updateJobTotalPreview/saveJob/openEditJob/resetJobModal ไม่ต้องแก้ (v130: ค่าซ่อมช่องเดียวแทนลิสต์รายการซ่อม v53 · v127: คำ ค่าเดินทาง → ค่าบริการถึงบ้าน) -->
+      <div class="form-group"> <!-- v132: 💰 ค่าซ่อม + 🚗 ค่าบริการถึงบ้าน + 🎁 ส่วนลด แถวเดียวกันแบ่งเท่ากัน 3 ช่อง (ย้าย 2 ช่องจากหลังแถวอะไหล่ — เงิน 3 ช่องเก็บรวมกันก่อนถึงยอดรวม) · id คงเดิมทุกช่อง updateJobTotalPreview/saveJob/openEditJob/resetJobModal ไม่ต้องแก้ (v130: ค่าซ่อมช่องเดียวแทนลิสต์รายการซ่อม v53 · v127: คำ ค่าเดินทาง → ค่าบริการถึงบ้าน) · v142: ลบแถวป้าย 3 ใบ ย้ายคำเข้า placeholder ตามสไตล์สะอาด — placeholder กระชับ ค่าซ่อม/ค่าบริการ/ส่วนลด (ใบเสร็จ/ข้อมูลงานยังใช้คำเต็ม ค่าบริการถึงบ้าน) -->
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
-          <label class="form-label" style="margin-bottom:0;">💰 ค่าซ่อม</label>
-          <label class="form-label" style="margin-bottom:0;">🚗 ค่าบริการถึงบ้าน</label>
-          <label class="form-label" style="margin-bottom:0;">🎁 ส่วนลด</label>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px;">
-          <input type="number" class="form-control" id="job-cost" placeholder="0" min="0" inputmode="decimal" oninput="updateJobTotalPreview()">
-          <input type="number" class="form-control" id="job-travel" placeholder="0" min="0" oninput="updateJobTotalPreview()">
-          <input type="number" class="form-control" id="job-discount" placeholder="0" min="0" inputmode="decimal" oninput="updateJobTotalPreview()">
+          <input type="number" class="form-control" id="job-cost" placeholder="ค่าซ่อม" min="0" inputmode="decimal" oninput="updateJobTotalPreview()">
+          <input type="number" class="form-control" id="job-travel" placeholder="ค่าบริการ" min="0" oninput="updateJobTotalPreview()">
+          <input type="number" class="form-control" id="job-discount" placeholder="ส่วนลด" min="0" inputmode="decimal" oninput="updateJobTotalPreview()">
         </div>
       </div>
       <div class="form-group"> <!-- v100: แถวเดียว 3 ช่อง อะไหล่/จำนวนเงิน/ต้นทุน ตามคำขอเจ้าของร้าน — ย้ายช่องทุน (v98) จากหลังยอดรวมเก็บเงินมาไว้แถวนี้ + ช่องต้นทุนพื้นแดงอ่อน (.fc-cost) สื่อว่าเป็นเงินออกของร้าน ไม่ถูกเอาไปคำนวณยอดเก็บเงิน (เงินยัง = 1/4 แถวตาม v78 เพราะ 2fr:1fr:1fr) -->
@@ -1887,8 +1878,7 @@ body::after {
         <input type="hidden" id="job-status" value="done">
       </div>
       <div class="form-group">
-        <label class="form-label"><i class="fas fa-camera" style="color:var(--primary);"></i> รูปภาพ</label>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;"> <!-- v142: ลบป้าย "รูปภาพ" (ไอคอนกล้องในป้ายซ้ำกับในปุ่ม) — ปุ่ม ถ่ายภาพ/เลือกจากคลัง บอกตัวเองครบแล้ว -->
           <div class="photo-upload-area" style="flex:1;min-height:64px;padding:10px 8px;" onclick="document.getElementById('photo-camera').click()">
             <i class="fas fa-camera" style="font-size:24px;"></i>
             <div style="font-size:13px;font-weight:600;">ถ่ายภาพ</div>
@@ -1977,8 +1967,7 @@ body::after {
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label class="form-label">ชื่อประเภทงาน</label>
-        <input type="text" id="jt-edit-label" class="form-control" maxlength="40" placeholder="ชื่อประเภทงาน">
+        <input type="text" id="jt-edit-label" class="form-control" maxlength="40" placeholder="ชื่อประเภทงาน"> <!-- v142: ลบป้ายที่ซ้ำกับ placeholder -->
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#FFF8E1;border:1px solid #FFE082;border-radius:10px;">
         <span style="font-size:13px;font-weight:600;color:#8a6d00;"><i class="fas fa-bell"></i> แจ้งเตือนลูกค้าทุกปี<br><span style="font-weight:400;font-size:11px;color:#a58a1f;">งานจะมีช่อง "นัดหมายถัดไป" และเข้าหน้าแจ้งเตือนให้เอง</span></span>
@@ -3919,7 +3908,7 @@ var _exitShownAt = 0;       // เวลาที่เปิดหน้าต�
 var _lastBackHandledAt = 0; // เวลาที่จัดการ "กดย้อนกลับ" ล่าสุด — กัน popstate+hashchange จับซ้ำ
 var _expectNoHash = false;  // ผู้ใช้เพิ่งยืนยันปิดแอป — ตำแหน่งประวัติที่ไม่มีรั้งโดยตั้งใจ
 var _exiting = false;       // v73: กำลังถอยออกจากแอปหลังยืนยันปิด — งดเฝ้ายาม/งดถามใหม่จนกว่าจะหลุดนอกแอป
-var APP_VERSION = 'v141';
+var APP_VERSION = 'v142';
 var _GUARD = '#g';
 var _hashAtBoot = location.hash; // hash ก่อนติดตั้งรั้ง (แยกกรณีโหลดซ้ำจากกรณีโหลดใหม่)
 var _guardOk = false;            // รั้งพร้อมชั้นฐานเรียบร้อยหรือยัง
