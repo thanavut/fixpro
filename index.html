@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="FixPro — ระบบจัดการงานช่าง: จัดการลูกค้า งานซ่อม แจ้งเตือนบำรุงรักษา รายงานรายได้ และใบเสร็จ ใช้งานได้ทั้งออนไลน์และออฟไลน์">
-<link rel="manifest" href="manifest.webmanifest?v=143">
+<link rel="manifest" href="manifest.webmanifest?v=144">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>FixPro</title>
@@ -1812,7 +1812,7 @@ body::after {
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <input type="text" class="form-control" id="job-customer-name" placeholder="ลูกค้า" readonly style="border:none;background:transparent;padding:2px 0;font-size:15px;font-weight:700;"> <!-- v143: ชื่อลูกค้าแก้ไขไม่ได้ (readonly มาจากปุ่มเลือกลูกค้า) เจ้าของร้านขอ "ไม่จำเป็นต้องมีกรอบ แค่แสดงชื่อก็พอ" — ถอนกรอบ/พื้น เหลือตัวหนังสือตัวหนา · v142: ลบแถวป้าย "ลูกค้า *" ย้ายคำเข้า placeholder (เลือกลูกค้าจากปุ่มแล้วชื่อขึ้นในช่องนี้เหมือนเดิม) · v132: ตัดพื้นเทา ตามคำสั่งเจ้าของร้าน "ช่องชื่อลูกค้าไม่เอาพื้นเทา" -->
+        <input type="text" class="form-control" id="job-customer-name" placeholder="ลูกค้า" readonly onfocus="this.blur()" style="border:none;background:transparent;padding:2px 0;font-size:15px;font-weight:700;box-shadow:none;outline:none;"> <!-- v144: เจ้าของร้านแจ้ง "กดที่ชื่อลูกค้า มีกรอบขึ้นไม่เอาแบบนี้" — สาเหตุ .form-control:focus วาด box-shadow วงรอบตอนช่อง readonly ถูกแตะ → เพิ่ม box-shadow:none;outline:none ทับ (inline ชนะ :focus ที่ไม่มี !important) + onfocus blur ให้ช่องโฟกัสไม่ได้เลย กรอบจึงไม่มีทางโผล่ · v143: ถอนกรอบ/พื้น เหลือตัวหนังสือตัวหนา · v142: ลบแถวป้าย "ลูกค้า *" ย้ายคำเข้า placeholder (เลือกลูกค้าจากปุ่มแล้วชื่อขึ้นในช่องนี้เหมือนเดิม) · v132: ตัดพื้นเทา ตามคำสั่งเจ้าของร้าน "ช่องชื่อลูกค้าไม่เอาพื้นเทา" -->
       </div>
       <div class="form-group"> <!-- v132: ย้าย 🔔 นัดหมายถัดไป มาแถวเดียวกับ 📅 วันที่ ขนาดเท่ากันคนละครึ่งตามคำสั่งเจ้าของร้าน — id job-remind-row คงเดิม (onJobTypeChange ยังโชว์/ซ่อนตามประเภทงาน + เติมวันบริการ+1 ปี เหมือนเดิม — งานไม่ใช่ remind type ช่องวันที่ยังอยู่ครึ่งซ้าย) · ตัด max-width:190px ของ v131 เพราะครึ่งแถวสั้นพอดี ปฏิทินกดเลือกวันเองได้ครบทั้งสองช่อง -->
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;">
@@ -3908,7 +3908,7 @@ var _exitShownAt = 0;       // เวลาที่เปิดหน้าต�
 var _lastBackHandledAt = 0; // เวลาที่จัดการ "กดย้อนกลับ" ล่าสุด — กัน popstate+hashchange จับซ้ำ
 var _expectNoHash = false;  // ผู้ใช้เพิ่งยืนยันปิดแอป — ตำแหน่งประวัติที่ไม่มีรั้งโดยตั้งใจ
 var _exiting = false;       // v73: กำลังถอยออกจากแอปหลังยืนยันปิด — งดเฝ้ายาม/งดถามใหม่จนกว่าจะหลุดนอกแอป
-var APP_VERSION = 'v143';
+var APP_VERSION = 'v144';
 var _GUARD = '#g';
 var _hashAtBoot = location.hash; // hash ก่อนติดตั้งรั้ง (แยกกรณีโหลดซ้ำจากกรณีโหลดใหม่)
 var _guardOk = false;            // รั้งพร้อมชั้นฐานเรียบร้อยหรือยัง
