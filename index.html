@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="FixPro — ระบบจัดการงานช่าง: จัดการลูกค้า งานซ่อม แจ้งเตือนบำรุงรักษา รายงานรายได้ และใบเสร็จ ใช้งานได้ทั้งออนไลน์และออฟไลน์">
-<link rel="manifest" href="manifest.webmanifest?v=144">
+<link rel="manifest" href="manifest.webmanifest?v=145">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>FixPro</title>
@@ -1306,6 +1306,224 @@ body::after {
   @keyframes jtStatIn {
     from { opacity: 0; transform: translateY(18px) rotateX(12deg) scale(.96); }
     to { opacity: 1; transform: none; }
+  }
+}
+</style>
+
+<!-- ============================================================
+     v145 — AURORA GLASS DESKTOP (จอ >= 1024px เท่านั้น)
+     คำขอเจ้าของร้าน (แชท 16 ธ.ค. 2569): ใช้สไตล์กระจก (Glassmorphism) เฉพาะ
+     desktop layout มือถือคงสไตล์เดิมไว้ทุกอย่าง — ตามกฎเหล็ก v109 "ห้ามทำ
+     glass morphism เว้นแต่เจ้าของร้านขอเองชัดๆ ในข้อความใหม่" = เจ้าของขอเองแล้ว
+     ทางเลือกที่เจ้าของเลือก: B = โครงใหม่ทั้งหมด · B1 = เมนูลอยกระจกแนวตั้งซ้าย ·
+     D3 = โทนพื้น aurora นาวีเข้ม + แสงฟ้า/เขียวน้ำทะเล/ม่วง/ชมพูจาง · B = ขยับช้าๆ นุ่มนวล
+     หลักการ: แก้เฉพาะพื้นผิว/พื้นหลัง/เงา — ระบบสีตามหน้าที่ v136 คงเดิม 100%
+     (slate = ปุ่ม/active/โฟกัส · เขียว = เงิน/เสร็จ · ส้ม = FAB/ไอคอนแอป/ชิปแบรนด์)
+     การ์ด = แก้วขาวโปร่ง (ไม่มีการ์ดดำ ตามรสนิยมเจ้าของร้าน) · ทุกกฎครอบ
+     @media (min-width: 1024px) มือถือ/แท็บเล็ตเรนเดอร์จาก CSS เดิม 100%
+     ============================================================ -->
+<style id="glass-style-v145">
+@media (min-width: 1024px) {
+
+  :root { --header-h: 76px; } /* แถวบนสูงขึ้นให้แถบหัวลอยมีช่องรอบตัว */
+
+  /* ===== 1) ตัวแปรแก้ว — ทับทุกพื้นผิวที่ใช้ var(--surface)/var(--surface2)/var(--bg)
+        วิธีเดียวกับ v113/v114 (override ตัวแปรใน media query) แต่คราวนี้เป็นแก้วโปร่ง
+        การ์ดทุกใบที่ใช้ var(--surface) จะโปร่งขึ้นทันทีทั้งแอปโดยไม่แตะกฎรายชิ้น ===== */
+  html:not([data-theme="dark"]) body {
+    --bg: rgba(255,255,255,0.34);        /* พื้น hover ชั้นในการ์ด = ขาวโปร่ง */
+    --text2: #3E4A57;  --text3: #6B7787;   /* v145b: ตัวหนังสือรองเข้มขึ้นบนแก้วโปร่ง */
+    --surface: rgba(255,255,255,0.62);   /* การ์ด = แก้วขาว ~62% */
+    --surface2: rgba(255,255,255,0.44);  /* พื้นรอง เช่น tabs แก้วบางกว่า */
+    --border: rgba(255,255,255,0.55);    /* ขอบแก้วขาว */
+    --radius: 16px;
+    --shadow-sm: 0 2px 10px rgba(5,16,32,0.18);
+    --shadow: 0 10px 30px rgba(5,16,32,0.24);
+    --shadow-lg: 0 18px 50px rgba(5,16,32,0.32);
+  }
+  [data-theme="dark"] body {
+    --bg: rgba(255,255,255,0.055);
+    --surface: rgba(21,27,43,0.62);
+    --surface2: rgba(30,38,58,0.46);
+    --border: rgba(255,255,255,0.11);
+    --radius: 16px;
+    --shadow-sm: 0 2px 10px rgba(0,0,0,0.35);
+    --shadow: 0 10px 30px rgba(0,0,0,0.42);
+    --shadow-lg: 0 18px 50px rgba(0,0,0,0.50);
+  }
+
+  /* ===== 2) พื้นหลังทั้งจอ โทน D3: นาวีหมึกเข้ม → เทอร์ควอยซ์เทา (ไล่เฉย 118°) ===== */
+  body { background: linear-gradient(118deg, #0A1626 0%, #12253C 36%, #173A54 66%, #1B4A63 100%) fixed; }
+  [data-theme="dark"] body { background: linear-gradient(118deg, #05080F 0%, #0B1220 40%, #0F1B2E 70%, #122438 100%) fixed; }
+
+  /* ===== 3) aurora ชั้นไกล (violet + ชมพูจาง + ฟ้าน้ำแข็ง) — หมุน/ลอยช้าสุด 68 วิ ===== */
+  body::before {
+    content: ''; position: fixed; inset: -18%; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(1000px 520px at 78% 12%, rgba(149,117,205,0.13), transparent 60%),
+      radial-gradient(820px 460px at 12% 80%, rgba(244,143,177,0.075), transparent 58%),
+      radial-gradient(920px 430px at 45% -6%, rgba(186,230,253,0.09), transparent 60%);
+    animation: auroraFar145 68s ease-in-out infinite alternate;
+  }
+  /* ===== 4) aurora ชั้นใกล้ (เขียวน้ำทะเล + ฟ้า + cyan) — ลอยช้า 46 วิ (ทับชุดเดิม v135) ===== */
+  body::after {
+    content: ''; position: fixed; inset: -12%; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(1150px 520px at 84% -6%, rgba(77,208,225,0.16), transparent 62%),
+      radial-gradient(940px 460px at -10% 6%, rgba(38,166,154,0.13), transparent 58%),
+      radial-gradient(800px 420px at 55% 110%, rgba(33,150,243,0.12), transparent 58%);
+    animation: auroraNear145 46s ease-in-out infinite alternate;
+  }
+  /* ขยับช้าๆ นุ่มนวล — ระยะเล็กมาก ไม่กระแทกสายตา */
+  @keyframes auroraNear145 {
+    0%   { transform: translate3d(0, 0, 0) scale(1); }
+    50%  { transform: translate3d(-1.8%, 1.4%, 0) scale(1.07); }
+    100% { transform: translate3d(1.6%, -1.6%, 0) scale(1.03); }
+  }
+  @keyframes auroraFar145 {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    50%  { transform: translate3d(2.0%, -1.2%, 0) rotate(1.1deg) scale(1.05); }
+    100% { transform: translate3d(-1.6%, 1.8%, 0) rotate(-0.9deg) scale(1.02); }
+  }
+  [data-theme="dark"] body::before {
+    background:
+      radial-gradient(1000px 520px at 78% 12%, rgba(149,117,205,0.10), transparent 60%),
+      radial-gradient(820px 460px at 12% 80%, rgba(244,143,177,0.06), transparent 58%),
+      radial-gradient(920px 430px at 45% -6%, rgba(186,230,253,0.06), transparent 60%);
+  }
+  [data-theme="dark"] body::after {
+    background:
+      radial-gradient(1150px 520px at 84% -6%, rgba(77,208,225,0.12), transparent 62%),
+      radial-gradient(940px 460px at -10% 6%, rgba(38,166,154,0.10), transparent 58%),
+      radial-gradient(800px 420px at 55% 110%, rgba(33,150,243,0.10), transparent 58%);
+  }
+
+  /* ===== 5) แถบหัวลอยกระจก (เว้นช่องรอบแถบ มุมมน 16px) ===== */
+  html:not([data-theme="dark"]) .app-header {
+    margin: 10px 14px 0;
+    height: calc(var(--header-h) - 10px);
+    min-height: 54px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.58);
+    -webkit-backdrop-filter: blur(20px) saturate(1.5);
+    backdrop-filter: blur(20px) saturate(1.5);
+    border: 1px solid rgba(255,255,255,0.55);
+    box-shadow: 0 10px 32px rgba(5,16,32,0.32), inset 0 1px 0 rgba(255,255,255,0.50);
+  }
+  [data-theme="dark"] .app-header {
+    margin: 10px 14px 0;
+    height: calc(var(--header-h) - 10px);
+    min-height: 54px;
+    border-radius: 16px;
+    background: rgba(21,27,43,0.60);
+    -webkit-backdrop-filter: blur(20px) saturate(1.5);
+    backdrop-filter: blur(20px) saturate(1.5);
+    border: 1px solid rgba(255,255,255,0.11);
+    box-shadow: 0 10px 32px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .header-btn:hover { background: rgba(255,255,255,0.34); }
+  [data-theme="dark"] .header-btn:hover { background: rgba(255,255,255,0.09); }
+
+  /* ===== 6) ข้อ 2 = B1: เมนูลอยกระจกแนวตั้งซ้าย — พาเนลลอยไม่ติดขอบ มุมมน 18px
+        (v112 การ์ดยาวถึงล่างคงอยู่ แต่ตอนนี้ทั้งพาเนลคือแก้วใบเดียว
+         การ์ดใน v111 ที่ครอบรายการเมนู = โปร่งใสไป เหลือพาเนลแก้วใบเดียวตามที่เลือก) ===== */
+  html:not([data-theme="dark"]) .mobile-nav {
+    margin: 12px 0 14px 14px;
+    padding: 10px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.64);
+    -webkit-backdrop-filter: blur(22px) saturate(1.5);
+    backdrop-filter: blur(22px) saturate(1.5);
+    border: 1px solid rgba(255,255,255,0.55);
+    border-right-color: rgba(255,255,255,0.55);
+    box-shadow: 0 12px 40px rgba(5,16,32,0.32), inset 0 1px 0 rgba(255,255,255,0.50);
+  }
+  [data-theme="dark"] .mobile-nav {
+    margin: 12px 0 14px 14px;
+    padding: 10px;
+    border-radius: 18px;
+    background: rgba(21,27,43,0.58);
+    -webkit-backdrop-filter: blur(22px) saturate(1.5);
+    backdrop-filter: blur(22px) saturate(1.5);
+    border: 1px solid rgba(255,255,255,0.11);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .mobile-nav-items { background: transparent; border: none; box-shadow: none; }
+  .mobile-nav-item:hover { background: rgba(255,255,255,0.42); }
+  [data-theme="dark"] .mobile-nav-item:hover { background: rgba(255,255,255,0.09); }
+  /* active เมนู = แคปซูล slate ตามระบบสี v136 แต่ปรับให้ขึ้นกับแก้ว */
+  .mobile-nav-item.active {
+    background: linear-gradient(90deg, rgba(55,71,79,0.22), rgba(38,50,56,0.13));
+    box-shadow: inset 3px 0 0 var(--primary);
+  }
+  body.sidebar-collapsed .mobile-nav { margin-left: 10px; } /* ยุบเมนูแล้วชิดซ้ายขึ้นนิด */
+
+  /* แถบ offline/info เริ่มหลังพาเนลลอย (เผื่อขอบซ้าย 14px เท่าแถบหัว) */
+  #offline-bar, #info-bar { left: calc(var(--nav-w) + 14px); }
+
+  /* ===== 7) การ์ดทุกใบ = แก้ว (ใช้ var(--surface) โปร่งจากข้อ 1 + เบลอจริง) ===== */
+  .card, .stat-card, .customer-card, .timeline-card, .modal, .cust-table,
+  .search-bar, .report-tabs {
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+  }
+  .card, .modal, .stat-card, .customer-card, .timeline-card { box-shadow: var(--shadow); }
+  .stat-card:hover { box-shadow: 0 16px 40px rgba(5,16,32,0.30); }
+  /* ช่องกรอก = แก้วขาวเข้มขึ้นนิดให้ตัวหนังสือชัด + ขอบเทาจาง (ช่องล็อกโปร่งไม่มีกรอบคงเดิมตามมาตรฐาน v43) */
+  .form-control { background: rgba(255,255,255,0.52); border-color: rgba(15,48,66,0.15); }
+  [data-theme="dark"] .form-control { background: rgba(10,15,26,0.55); border-color: rgba(255,255,255,0.12); }
+
+  /* ===== 8) ตัวหนังสือที่วางบนพื้น aurora โดยตรง = ขาว (หัวเรื่องทุกหน้า + วันที่) ===== */
+  html:not([data-theme="dark"]) #page-customers > div:first-child div,
+  html:not([data-theme="dark"]) #page-jobs > div:first-child div,
+  html:not([data-theme="dark"]) #page-reminders > div:first-child div {
+    color: rgba(255,255,255,0.95);
+    text-shadow: 0 1px 10px rgba(3,10,22,0.50);
+  }
+  /* v145c: หน้าแรก/รายงาน/ตั้งค่า = หัวเรื่องอยู่บนแถบแก้ว sticky (v145b) → ตัวหนังสือเข้ม ไม่ใช้เงาขาว */
+  html:not([data-theme="dark"]) #dash-greeting,
+  html:not([data-theme="dark"]) #dash-date,
+  html:not([data-theme="dark"]) #page-reports.active > div:first-child div,
+  html:not([data-theme="dark"]) #page-settings.active > div:first-child div {
+    color: #263238;
+    text-shadow: none;
+  }
+
+  /* ===== 9) โมดัล: ฉากหลังมืดลงอีกนิดให้แก้วเด่น ===== */
+  .modal-overlay { background: rgba(4,9,18,0.52); }
+
+  /* ===== 10) สกอลบาร์บนพื้นเข้ม ===== */
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.30); border-radius: 6px; border: 2.5px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.45); background-clip: padding-box; }
+  [data-theme="dark"] ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); background-clip: padding-box; }
+
+  /* ===== 11) แถวหัวเรื่อง sticky หน้าแรก/รายงาน/ตั้งค่า (กฎ v71 พื้น var(--bg)) — บนพื้น aurora เดิมเห็นเป็น
+        "กล่องเทาลอย" → เปลี่ยนเป็นแถบแก้วเบลอจริง มุมมน ขอบขาว (หน้าที่ sticky คุมเนื้อหาใต้แถบตอนเลื่อนเหมือนเดิม)
+        หน้าแรกแถวหัวเรื่องเดิมเป็น item คอลัมน์เดียวของกริด 2 คอลัมน์ = แถบครึ่งจอ → ยืดเต็มแถว ===== */
+  #page-dashboard.active > div:first-child { grid-column: 1 / -1; }
+  #page-dashboard.active > div:first-child,
+  #page-reports.active > div:first-child,
+  #page-settings.active > div:first-child {
+    background: rgba(255,255,255,0.50);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.42);
+    padding: 4px 12px;
+    margin: 0 0 10px 0;
+  }
+  [data-theme="dark"] #page-dashboard.active > div:first-child,
+  [data-theme="dark"] #page-reports.active > div:first-child,
+  [data-theme="dark"] #page-settings.active > div:first-child {
+    background: rgba(21,27,43,0.55);
+    border-color: rgba(255,255,255,0.10);
+  }
+  /* ===== 12) บรรทัด About ท้ายหน้าตั้งค่า (เดิมสี text3 บนพื้นเข้มมองไม่ชด) = ขาวจาง ===== */
+  #page-settings div[style]:has(#app-version) { color: rgba(255,255,255,0.66) !important; text-shadow: 0 1px 6px rgba(3,10,22,0.40); }
+
+  /* ===== 11) เคารพ "ลดการเคลื่อนไหว" (ซ้อนกับกฎ modern-style อีกชั้น) ===== */
+  @media (prefers-reduced-motion: reduce) {
+    body::before, body::after { animation: none !important; }
   }
 }
 </style>
@@ -3908,7 +4126,7 @@ var _exitShownAt = 0;       // เวลาที่เปิดหน้าต�
 var _lastBackHandledAt = 0; // เวลาที่จัดการ "กดย้อนกลับ" ล่าสุด — กัน popstate+hashchange จับซ้ำ
 var _expectNoHash = false;  // ผู้ใช้เพิ่งยืนยันปิดแอป — ตำแหน่งประวัติที่ไม่มีรั้งโดยตั้งใจ
 var _exiting = false;       // v73: กำลังถอยออกจากแอปหลังยืนยันปิด — งดเฝ้ายาม/งดถามใหม่จนกว่าจะหลุดนอกแอป
-var APP_VERSION = 'v144';
+var APP_VERSION = 'v145';
 var _GUARD = '#g';
 var _hashAtBoot = location.hash; // hash ก่อนติดตั้งรั้ง (แยกกรณีโหลดซ้ำจากกรณีโหลดใหม่)
 var _guardOk = false;            // รั้งพร้อมชั้นฐานเรียบร้อยหรือยัง
